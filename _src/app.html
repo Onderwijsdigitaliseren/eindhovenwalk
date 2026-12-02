@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#e8891c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta property="og:title" content="Eindhoven Achterom">
+<meta property="og:description" content="Eindhoven via de achterdeur: 34 plekken, geen route, bij elke plek een verhaal.">
+<meta property="og:image" content="https://onderwijsdigitaliseren.github.io/eindhovenwalk/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<title>Eindhoven Achterom</title>
+<style>
+/* Plan: kaart als hoofdscherm, alles daaronder in één duimbereik. Kleuren van De Gloeidraad:
+   crème papier, witte kaarten, warme inkt, amber voor actie. Eén licht thema, geen zwart. */
+:root{
+  --paper:#f6f0e4; --card:#ffffff; --ink:#2b2620; --muted:#6e6658; --line:#e4d9c5; --accent:#a95b06; --accent2:#e8891c; --soft:#ffecc9; --on-accent:#ffffff;
+  --water:#b8d6e8; --land:#efe8da; --street:#ffffff; --park:#d3e5c4; --rail:#b7ad98; --label:#6e6658; --halo:#fbf6ec;
+  --c-verhaal:#6f4bb0; --c-bouw:#b1521c; --c-grap:#c2185b; --c-eten:#a87400; --c-shop:#0f6fb3; --c-rust:#23805a;
+  --display:Georgia,"Times New Roman",serif; --read:Georgia,"Times New Roman",serif; --sans:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:radial-gradient(900px 520px at 50% -140px,rgba(255,196,110,.45) 0,transparent 70%),var(--paper);color:var(--ink);font:400 16px/1.45 var(--sans);-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+#app{height:100%;height:100dvh;max-width:960px;margin:0 auto;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px 8px}
+#brand{display:flex;align-items:center;gap:10px;background:none;border:0;padding:0;text-align:left}
+.flag{width:24px;height:36px;border-radius:6px;background:linear-gradient(180deg,#ffc266,var(--accent2));display:grid;place-items:center;flex:none;box-shadow:0 2px 0 rgba(169,91,6,.25)}
+.flag svg{width:8px;height:26px;display:block}
+.wm{font:400 26px/1 var(--display);letter-spacing:.01em}
+.sub{font-size:12px;color:var(--muted);line-height:1.2;margin-top:2px}
+.hr{margin-left:auto;display:flex;align-items:center;gap:8px}
+#count{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 12px;font-weight:600;font-size:13px;white-space:nowrap}
+#chips{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 10px;scrollbar-width:none}
+#chips::-webkit-scrollbar{display:none}
+.chip{display:flex;align-items:center;gap:6px;border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:5px 11px 5px 6px;font-size:13px;font-weight:600;white-space:nowrap;flex:none}
+.chip.txt{padding-left:11px}
+.chip[aria-pressed="true"]{background:var(--accent);color:#fff;border-color:var(--accent)}
+.dot{width:20px;height:20px;border-radius:50%;display:grid;place-items:center;flex:none}
+.dot svg{width:13px;height:13px;fill:#fff}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none}
+.view.on{display:flex;flex-direction:column}
+.scroll{overflow-y:auto;padding:4px 16px 24px;-webkit-overflow-scrolling:touch}
+#mapbox{flex:1;min-height:0;position:relative;margin:0 16px;border-radius:14px;overflow:hidden;border:1.5px solid var(--line);background:var(--land)}
+#mapbox canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+.mapbtns{position:absolute;right:8px;top:8px;display:flex;flex-direction:column;gap:6px}
+.mapbtns button{width:40px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-size:20px;font-weight:600;line-height:1;display:grid;place-items:center}
+.mapbtns .hb{font-size:18px}
+.hchips{display:flex;gap:6px;flex-wrap:wrap}
+.hchips .chip{padding-left:9px}
+.lnk{background:none;border:0;padding:4px 0;font-size:13px;color:var(--muted);text-decoration:underline;text-underline-offset:2px;font-family:inherit}
+.mapbtns button.act{background:var(--accent2);color:#fff;border-color:var(--accent2)}
+#mapmsg{position:absolute;left:8px;top:8px;right:60px;font-size:12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:6px 10px;display:none}
+#card{margin:10px 16px 10px;background:var(--card);border:1.5px solid var(--line);border-radius:14px;box-shadow:0 1px 3px rgba(80,60,20,.06);padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.kick{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;font-weight:600;border:1.5px solid var(--line);border-radius:999px;padding:1px 8px;text-transform:none;letter-spacing:0}
+h2{font:400 23px/1.18 var(--display);margin:0;text-wrap:balance}
+#card p{margin:0;font:400 16px/1.4 var(--read)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.btn{border:1.5px solid var(--line);background:var(--card);border-radius:10px;padding:9px 14px;font-weight:600;font-size:14px;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.btn.pri{background:linear-gradient(180deg,#ffc266,var(--accent2));border-color:transparent;color:#2a1700;box-shadow:0 2px 0 rgba(169,91,6,.25)}
+.btn.on{background:var(--soft);border-color:var(--accent2);color:var(--accent)}
+.btn.quiet{border-color:var(--line)}
+.dist{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums;margin-left:auto}
+#tabs{display:flex;border-top:1.5px solid var(--line);background:var(--card);padding-bottom:env(safe-area-inset-bottom)}
+#pickbar{display:none;align-items:center;gap:10px;padding:10px 16px;background:var(--soft);border-top:1.5px solid var(--accent2)}
+#pickbar.on{display:flex}
+#pickbar .t{font-size:14px;line-height:1.3}
+#pickbar .t b{display:block;font-size:15px}
+#pickbar .btn{margin-left:auto;flex:none}
+.item.pick{padding:0;align-items:stretch}.item.pick .open{display:flex;gap:12px;align-items:flex-start;flex:1;min-width:0;text-align:left;background:none;border:0;padding:10px 0 10px 12px;font:inherit;color:inherit}
+.pk{flex:none;width:54px;border:0;border-left:1.5px solid var(--line);background:none;border-radius:0 12px 12px 0;font-size:24px;font-weight:600;color:var(--accent)}
+.pk.on{background:var(--accent2);color:#fff}
+.item.pick.chosen{border-color:var(--accent2)}
+#tabs button{flex:1;border:0;background:none;padding:11px 4px 12px;font-weight:600;font-size:14px;color:var(--muted);border-top:3px solid transparent;margin-top:-1.5px}
+#tabs button[aria-selected="true"]{color:var(--accent);border-top-color:var(--accent2)}
+h3{font-size:12.5px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin:18px 0 8px}
+.item{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.item .dot{width:28px;height:28px;margin-top:2px}.item .dot svg{width:17px;height:17px}
+.item b{display:block;font:400 18px/1.2 var(--display)}
+.item span.k{display:block;font:400 14.5px/1.35 var(--read);color:var(--muted);margin-top:2px}
+.item .meta{margin-left:auto;font-size:12px;color:var(--muted);text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.item.seen b::after{content:" ✓";color:var(--c-rust)}
+.box{background:var(--card);border:1.5px solid var(--line);border-radius:14px;padding:14px;margin-bottom:10px}
+.box h4{margin:0 0 2px;font:400 21px/1.2 var(--display);color:var(--accent)}
+.box p{margin:0 0 10px;color:var(--muted);font-size:14.5px}
+.small{font-size:13px;color:var(--muted)}
+.spot{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-top:1.5px solid var(--line)}
+.spot:first-of-type{border-top:0}
+.spot input{width:22px;height:22px;margin:2px 0 0;accent-color:var(--accent);flex:none}
+.spot label b{display:block}.spot label span{font:400 15px/1.4 var(--read);color:var(--muted)}
+#sheet{position:fixed;inset:0;background:var(--paper);display:none;flex-direction:column;z-index:5}
+#sheet.on{display:flex}
+#sheetIn{flex:1;overflow-y:auto;padding:0 20px 28px;max-width:640px;width:100%;margin:0 auto}
+.sheettop{display:flex;justify-content:space-between;align-items:center;padding:10px 16px;max-width:640px;width:100%;margin:0 auto}
+#sheetIn h2{font-size:32px;margin:8px 0 2px}
+.ph{display:block;width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:14px;border:1.5px solid var(--line);margin:4px 0 6px;background:var(--land)}
+.cred{font-size:12px;color:var(--muted);margin:0 0 6px}
+.hero{display:block;width:100%;height:112px;object-fit:cover;object-position:50% 60%;border-radius:10px}
+.box img.set{display:block;width:calc(100% + 28px);margin:-14px -14px 12px;aspect-ratio:12/5;object-fit:cover;border-radius:12px 12px 0 0}
+.spot img{width:64px;height:64px;border-radius:10px;flex:none;object-fit:cover}
+.addr{color:var(--muted);font-size:14px;margin:0 0 14px}
+.pull{font:italic 400 21px/1.3 var(--read);border-left:4px solid var(--cc,var(--accent));padding:2px 0 2px 14px;margin:0 0 16px;text-wrap:balance}
+.story p{font:400 18px/1.55 var(--read);margin:0 0 14px;max-width:62ch}
+.tip{border:1.5px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;margin:4px 0 16px;font-size:15px}
+.tip b{font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);display:block}
+#toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--accent);color:#fff;box-shadow:0 4px 16px rgba(80,60,20,.25);border-radius:10px;padding:9px 14px;font-size:14px;font-weight:600;display:none;z-index:9;max-width:88vw;text-align:center}
+pre{white-space:pre-wrap;word-break:break-all;font-size:12px;background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px}
+@media (min-width:760px){ #card{position:absolute;left:28px;bottom:14px;width:360px;margin:0;box-shadow:0 6px 24px rgba(0,0,0,.18)} #vMap #mapbox{margin-bottom:12px} }
+@media (prefers-reduced-motion:no-preference){ .btn,.chip,.pill{transition:background .12s,color .12s} }
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button id="brand" aria-label="Eindhoven Achterom">
+      <span class="flag" aria-hidden="true"><svg viewBox="0 0 8 26"><g fill="none" stroke="#fff" stroke-width="1.3" stroke-linecap="round"><path d="M4 4.2a3 3 0 0 1 1.9 5.3c-.6.5-.9 1.1-.9 1.8v.9H3v-.9c0-.7-.3-1.3-.9-1.8A3 3 0 0 1 4 4.2z"/><path d="M3 14h2M3.2 15.6h1.6M4 1.2v1M.8 3.2l.7.7M7.2 3.2l-.7.7"/><path d="M3.3 9.6 4 7.8l.7 1.8" stroke-width=".9"/></g><path d="M4 18.5v5" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.2 1.4"/></svg></span>
+      <span><span class="wm">Achterom</span><br><span class="sub" id="sub"></span></span>
+    </button>
+    <div class="hr"><span id="count"></span><button class="pill" id="lang"></button></div>
+  </header>
+  <nav id="chips" aria-label="Filter"></nav>
+  <main>
+    <section class="view on" id="vMap">
+      <div id="mapbox"><canvas id="cv"></canvas>
+        <div id="mapmsg"></div>
+        <div class="mapbtns"><button data-z="in">+</button><button data-z="out">−</button><button data-z="fit">⤢</button><button data-z="me">◎</button><button data-z="handy" class="hb">☕</button></div>
+      </div>
+      <div id="card"></div>
+    </section>
+    <section class="view" id="vList"><div class="scroll" id="list"></div></section>
+    <section class="view" id="vTips"><div class="scroll" id="tips"></div></section>
+  </main>
+  <div id="pickbar"></div>
+  <nav id="tabs" role="tablist"></nav>
+</div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="sheettop"><button class="btn quiet" id="sheetBack"></button><span class="small" id="sheetPos"></span></div><div id="sheetIn"></div></div>
+<div id="toast" role="status"></div>
+<script>/*TILES*/</script>
+<script>/*PLACES*/</script>
+<script>/*WEETJES*/</script>
+<script>/*HANDIG*/</script>
+<script>
+"use strict";
+/* ---------- teksten ---------- */
+const T={
+nl:{sub:'Eindhoven via de achterdeur',all:'Alles',mine:'Mijn lijstje',tabMap:'Kaart',tabList:'Plekken',tabTips:'Lijstjes',seenOf:(a,b)=>a+' van '+b+' gezien',
+ introH:n=>'Geen route. Wel '+n+' redenen om af te slaan.',introP:'Tik op een punt op de kaart. Bij elke plek hoort een verhaal van een minuut, en de i-tjes zijn losse weetjes onderweg. Loop wat je wilt, sla over wat je wilt.',surprise:'Verras me',pickList:'Kies een lijstje',
+ read:'Lees het verhaal',add:'Op mijn lijstje',added:'Op mijn lijstje ✓',been:'Hier geweest',beenOn:'Hier geweest ✓',maps:'Open in Maps',onMap:'Toon op kaart',back:'← Terug',busy:'Druk hier',tip:'Tip',near:'In de buurt',
+ away:m=>m<1000?'± '+Math.round(m/10)*10+' m':'± '+(m/1000).toFixed(1).replace('.',',')+' km',
+ sortNear:'Dichtstbij eerst',sortZone:'Per buurt',mineEmpty:'Je lijstje is nog leeg. Kies er hieronder een, of zet zelf plekken op je lijstje.',mineSum:(n,km,min)=>n+' plekken, ongeveer '+km+' km lopen en '+min+' aan tijd, hemelsbreed geschat.',showMine:'Toon op de kaart',clear:'Lijstje leegmaken',
+ take:'Neem dit lijstje',taken:'Dit lijstje staat op de kaart.',setMeta:(n,km)=>n+' plekken · ± '+km+' km',ready:'Kant-en-klaar',ownH:'Zelf samenstellen',ownP:'Kies zelf welke plekken je wilt zien. De app zet ze daarna in een handige loopvolgorde.',pickGo:'Kies zelf plekken',pickMore:'Plekken toevoegen of weghalen',pickH:'Tik op + bij de plekken die je wilt zien',pickN:(n,km)=>n?n+' gekozen · ± '+km+' km':'Nog niets gekozen',pickDone:'Klaar, naar de kaart',pickStop:'Stoppen',pickOwn:'Zelf kiezen',mineTitle:'Jouw wandeling',handyH:'Handig onderweg',handyP:'Zet aan wat je op de kaart wilt zien. Bankjes zie je pas als je inzoomt.',hk:{wc:'Openbare wc',koffie:'Koffie',kroeg:'Kroeg en terras',bank:'Bankjes'},hk1:{wc:'Openbare wc',koffie:'Koffie',kroeg:'Kroeg',terras:'Terras',bank:'Bankje'},nearWc:'Dichtstbijzijnde wc',nearWcNo:'Zet eerst je locatie aan (◎), dan zoek ik de dichtstbijzijnde wc.',walkTo:'Loop erheen ↗',hFee:'Betaald',hFree:'Gratis',hWheel:'Rolstoeltoegankelijk',hUrinal:'Alleen een urinoir (krul)',hOsm:'Uit OpenStreetMap. Kan verouderd zijn.',hTerras:'met terras',close:'Sluiten',wNear:n=>'Weetje: '+n,routeMaps:'Route in Google Maps',share:'Deel deze wandeling',shared:'Link gekopieerd. Stuur hem door.',gotShared:n=>'Gedeelde wandeling geopend: '+n+' plekken.',offH:'Zonder internet',offP:'De app onthoudt wat je bekijkt. Wil je zeker weten dat alles werkt bij slecht bereik, download dan vooraf alle foto\'s (± 4 MB, liefst via wifi). Zet de app daarna op je beginscherm via het deelmenu van je browser.',offGo:'Alles downloaden',offBusy:(a,b)=>'Bezig… '+a+' van '+b,offDone:'Klaar. Alles staat op je telefoon.',offNo:'Dit werkt alleen op de echte website, niet in deze voorvertoning.',mineTap:'Tik op een punt voor het verhaal; de stippellijn is een handige volgorde.',showAll:'Alle plekken tonen',
+ spotH:'Onderweg spotten',spotP:'Tien dingen die je overal tegenkomt als je weet waar je op moet letten. Vink af wat je ziet.',spotN:(a,b)=>a+' van '+b,
+ aboutH:'Over deze wandeling',aboutP:'De verhalen zijn nagezocht, de mythes staan erbij als mythes. Cafés, winkels en musea veranderen: kijk voor openingstijden even op hun eigen site. Kerken, de campus en Philipsdorp zijn van de mensen die er wonen, werken en studeren; wees een goede gast.',oldH:'De oude puzzelwandeling',oldP:'De Gloeidraad, met Tonnie, opdrachten en de lampenkist, staat nog online.',oldGo:'Naar De Gloeidraad',
+ weetjes:'Weetjes',weetje:'Weetje',nextW:'Volgend weetje',areaH:'Gebied',areaP:'Het blijft een wandeling. Standaard zie je de binnenstad, van het Philips Stadion tot de campus en het DAF Museum. Wil je verder, zet dan ook de plekken daarbuiten aan: Strijp-S, het Philipsdorp, het Evoluon, de Berenkuil, het Stadswandelpark en de Genneper watermolen. Pak daarvoor gerust de fiets of de bus.',areaIn:'Alleen binnenstad',areaAll:'Ook daarbuiten',areaSetAll:'Plekken buiten de binnenstad staan aan.',areaSetIn:'Alleen de binnenstad.',photo:'Foto',illus:'Illustratie, geen foto',credH:'Beeldverantwoording',credP:'Foto\'s zonder naam zijn eigen foto\'s. De andere komen van Wikimedia Commons, bijgesneden. Tik op de naam voor de bron.',reset:'Voortgang wissen',reset2:'Zeker weten? Tik nog eens',resetDone:'Alles gewist.',hours:h=>h<1?Math.round(h*60/5)*5+' minuten':(Math.round(h*2)/2).toString().replace('.',',')+' uur',
+ gpsOff:'Geen locatie beschikbaar. Alles werkt ook zonder.',gpsSeek:'Locatie zoeken…',gpsFar:km=>'Je bent ongeveer '+km+' km van de binnenstad. Je stip valt buiten de kaart.',youAt:n=>'Je staat bij: '+n,
+ drawn:'Getekende plattegrond',loading:'Kaart laden…',z:{plein:'Rond het 18 Septemberplein',markt:'Markt en De Bergen',stratum:'Catharinakerk en Stratumseind',station:'Station, Effenaar en campus',strijp:'Strijp',buiten:'Verder weg'},
+ cat:{verhaal:'Verhalen',bouw:'Gebouwd',grap:'Raar en grappig',eten:'Eten en drinken',shop:'Shoppen',rust:'Stil en verborgen'},
+ testOn:'Testhulp aan. Open een plek om de speld te verplaatsen.',testOff:'Testhulp uit.',move:'Test: speld verplaatsen',moveGo:'Tik nu op de goede plek op de kaart.',moved:'Speld verplaatst.',pins:'Verplaatste spelden (overnemen in PLACES)',noSurprise:'Je hebt alles al gezien. Petje af.'},
+en:{sub:'Eindhoven by the back door',all:'All',mine:'My list',tabMap:'Map',tabList:'Places',tabTips:'Lists',seenOf:(a,b)=>a+' of '+b+' seen',
+ introH:n=>'No route. Just '+n+' reasons to turn off.',introP:'Tap a point on the map. Each place comes with a one-minute story, and the little i’s are quick facts along the way. Walk what you like, skip what you like.',surprise:'Surprise me',pickList:'Pick a list',
+ read:'Read the story',add:'Add to my list',added:'On my list ✓',been:'Been here',beenOn:'Been here ✓',maps:'Open in Maps',onMap:'Show on map',back:'← Back',busy:'Busy spot',tip:'Tip',near:'Nearby',
+ away:m=>m<1000?'± '+Math.round(m/10)*10+' m':'± '+(m/1000).toFixed(1)+' km',
+ sortNear:'Nearest first',sortZone:'By area',mineEmpty:'Your list is empty. Pick one below, or add places yourself.',mineSum:(n,km,min)=>n+' places, about '+km+' km on foot and '+min+' in total, estimated as the crow flies.',showMine:'Show on the map',clear:'Empty my list',
+ take:'Use this list',taken:'This list is now on the map.',setMeta:(n,km)=>n+' places · ± '+km+' km',ready:'Ready-made',ownH:'Build your own',ownP:'Choose the places you want to see. The app then puts them in a sensible walking order.',pickGo:'Choose places',pickMore:'Add or remove places',pickH:'Tap + on the places you want to see',pickN:(n,km)=>n?n+' chosen · ± '+km+' km':'Nothing chosen yet',pickDone:'Done, show the map',pickStop:'Stop',pickOwn:'Choose my own',mineTitle:'Your walk',handyH:'Handy on the way',handyP:'Switch on what you want to see on the map. Benches appear when you zoom in.',hk:{wc:'Public toilet',koffie:'Coffee',kroeg:'Pubs and terraces',bank:'Benches'},hk1:{wc:'Public toilet',koffie:'Coffee',kroeg:'Pub',terras:'Terrace',bank:'Bench'},nearWc:'Nearest toilet',nearWcNo:'Turn on your location first (◎), then I can find the nearest toilet.',walkTo:'Walk there ↗',hFee:'Paid',hFree:'Free',hWheel:'Wheelchair accessible',hUrinal:'Urinal only',hOsm:'From OpenStreetMap. May be out of date.',hTerras:'with terrace',close:'Close',wNear:n=>'Quick fact: '+n,routeMaps:'Route in Google Maps',share:'Share this walk',shared:'Link copied. Send it on.',gotShared:n=>'Shared walk opened: '+n+' places.',offH:'Without internet',offP:'The app remembers what you look at. To be sure everything works with a poor signal, download all photos beforehand (± 4 MB, preferably on wifi). Then add the app to your home screen from your browser\'s share menu.',offGo:'Download everything',offBusy:(a,b)=>'Working… '+a+' of '+b,offDone:'Done. Everything is on your phone.',offNo:'This only works on the real website, not in this preview.',mineTap:'Tap a point for its story; the dotted line is a handy order.',showAll:'Show all places',
+ spotH:'Spot along the way',spotP:'Ten things you see everywhere once you know what to look for. Tick what you find.',spotN:(a,b)=>a+' of '+b,
+ aboutH:'About this walk',aboutP:'The stories have been checked, and myths are told as myths. Cafés, shops and museums change: check opening hours on their own sites. Churches, the campus and Philipsdorp belong to the people who live, work and study there; be a good guest.',oldH:'The old puzzle walk',oldP:'The Filament, with Tonnie, puzzles and the lamp chest, is still online.',oldGo:'Go to The Filament',
+ weetjes:'Quick facts',weetje:'Quick fact',nextW:'Next fact',areaH:'Area',areaP:'It is still a walk. By default you see the city centre, from the Philips Stadium to the campus and the DAF Museum. Want to go further? Switch on the places beyond it as well: Strijp-S, Philipsdorp, the Evoluon, the Bear Pit, the Stadswandelpark and the Gennep water mill. A bike or bus helps.',areaIn:'City centre only',areaAll:'Beyond it too',areaSetAll:'Places beyond the centre are on.',areaSetIn:'City centre only.',photo:'Photo',illus:'Illustration, not a photo',credH:'Image credits',credP:'Photos without a name are our own. The others come from Wikimedia Commons, cropped. Tap the name for the source.',reset:'Erase my progress',reset2:'Sure? Tap again',resetDone:'All erased.',hours:h=>h<1?Math.round(h*60/5)*5+' minutes':(Math.round(h*2)/2)+' hours',
+ gpsOff:'No location available. Everything works without it.',gpsSeek:'Finding your location…',gpsFar:km=>'You are about '+km+' km from the city centre. Your dot is off the map.',youAt:n=>'You are at: '+n,
+ drawn:'Hand-drawn map',loading:'Loading map…',z:{plein:'Around 18 Septemberplein',markt:'Markt and De Bergen',stratum:'St Catherine\'s and Stratumseind',station:'Station, Effenaar and campus',strijp:'Strijp',buiten:'Further out'},
+ cat:{verhaal:'Stories',bouw:'Buildings',grap:'Odd and funny',eten:'Food and drink',shop:'Shopping',rust:'Quiet and hidden'},
+ testOn:'Test mode on. Open a place to move its pin.',testOff:'Test mode off.',move:'Test: move pin',moveGo:'Now tap the right spot on the map.',moved:'Pin moved.',pins:'Moved pins (copy into PLACES)',noSurprise:'You have seen everything. Hats off.'}};
+const CATS=['verhaal','bouw','grap','eten','shop','rust'], ZONES=['plein','markt','stratum','station','strijp','buiten'], INNER=['plein','markt','stratum','station'];
+const GLYPH={
+ verhaal:'M4.5 6h6.2c.5 0 1 .2 1.3.5.3-.3.8-.5 1.3-.5h6.2v12h-6.2c-.5 0-1 .2-1.3.5-.3-.3-.8-.5-1.3-.5H4.5z',
+ bouw:'M5.5 19.5v-8h2v-2h2v-2h1.6V5h1.8v2.5h1.6v2h2v2h2v8z',
+ grap:'M7 5.3 5.3 7l5 5-5 5L7 18.7l5-5 5 5 1.7-1.7-5-5 5-5L17 5.3l-5 5z',
+ eten:'M7.5 4.5h9l-.9 6.2a3.2 3.2 0 0 1-2.6 2.7v4.1h2.5v2h-7v-2H11v-4.1a3.2 3.2 0 0 1-2.6-2.7z',
+ shop:'M5.8 8.5h12.4l-1 11.5H6.8zM9 8.5V7.4a3 3 0 0 1 6 0v1.1h-1.7V7.4a1.3 1.3 0 0 0-2.6 0v1.1z',
+ rust:'M18.6 5.2C11.2 4.8 6 8.8 6 14.8c0 1 .2 1.9.5 2.7L4.9 19l1.3 1.3 1.6-1.6c.8.3 1.6.5 2.4.5 6 0 9.4-6 8.4-14z'};
+const $=s=>document.querySelector(s), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const dotHTML=c=>'<span class="dot" style="background:var(--c-'+c+')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+GLYPH[c]+'"/></svg></span>';
+
+/* ---------- toestand ---------- */
+/* Foto's: zet het id hier op 1 zodra img/<id>.webp in de repo staat. CREDITS: {id,maker,lic,url} voor de beeldverantwoording. */
+const IMG={bk:1,blob:1,lt:1,ger:1,psv:1,wd:1,fab:1,frits:1,kerk:1,monu:1,dyn:1,strat:1,daf:1,eff:1,muur:1,silly:1,ath:1,sta:1};
+const CREDITS=[
+ {"id":"lt","maker":"Rosemoon","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Lichttoren_Eindhoven_1.JPG"},
+ {"id":"fab","maker":"Lempkesfabriek","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Philipsfabriekje.jpg"},
+ {"id":"strat","maker":"Casimir (Nederlandstalige Wikipedia)","lic":"CC BY-SA 2.5","url":"https://commons.wikimedia.org/wiki/File:Stratumseind.JPG"},
+ {"id":"kerk","maker":"Lempkesfabriek","lic":"publiek domein","url":"https://commons.wikimedia.org/wiki/File:Catharinakerk_Eindhoven.jpg"},
+ {"id":"frits","maker":"michiel1972","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Beeld_F.Philips_-_panoramio.jpg"},
+ {"id":"ger","maker":"Alex P. Kok","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Poort_naar_de_Toekomst_-_stalen_beeltenis_van_Gerard_Philips.jpg"},
+ {"id":"psv","maker":"Michielverbeek","lic":"CC BY-SA 4.0","url":"https://commons.wikimedia.org/wiki/File:Eindhoven_het_Philips_Stadion_IMG_8630_2019-01-20_12.22.jpg"},
+ {"id":"monu","maker":"Lempkesfabriek","lic":"CC BY-SA 3.0","url":"https://commons.wikimedia.org/wiki/File:Bevrijdingsmonument.jpg"}
+];
+/* Illustraties van Kellie (geen foto): krijgen het bijschrift 'Illustratie'. ART=1: hero, lijstjeskoppen en spot-tekeningen staan in img/. */
+const ILLUS={}, ART=1, SETART={}, SPOTART={};
+Object.assign(IMG,ILLUS);
+const KEY='achterom.ehv.v1', PINKEY='achterom.ehv.pins';
+let S={lang:null,seen:{},mine:[],spot:{},intro:1,area:'in',handy:{}}, view='map', pick=false, hpanel=false, filter='all', sel=null, sortNear=false, test=false, moveId=null;
+try{ const o=JSON.parse(localStorage.getItem(KEY)); if(o&&typeof o==='object') S=Object.assign(S,o); }catch(e){}
+try{ const p=JSON.parse(localStorage.getItem(PINKEY))||{}; PLACES.forEach(x=>{ if(p[x.id]){ x.lat=p[x.id][0]; x.lng=p[x.id][1]; } }); }catch(e){}
+if(S.lang!=='nl'&&S.lang!=='en') S.lang=(navigator.language||'nl').slice(0,2)==='nl'?'nl':'en';
+{ const qL=/[?&]lang=(nl|en)\b/.exec(location.search); if(qL) S.lang=qL[1]; }
+S.mine=S.mine.filter(id=>PLACES.some(p=>p.id===id));
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(S)); }catch(e){} };
+const L=()=>T[S.lang], P=id=>PLACES.find(p=>p.id===id), tx=p=>p[S.lang];
+function toast(t){ const e=$('#toast'); e.textContent=t; e.style.display='block'; clearTimeout(toast.t); toast.t=setTimeout(()=>e.style.display='none',3200); }
+
+/* ---------- afstanden en volgorde ---------- */
+const ORG={lat:51.4410,lon:5.4790}, KX=111320*Math.cos(ORG.lat*Math.PI/180), KY=110540;
+const mX=lng=>(lng-ORG.lon)*KX, mY=lat=>-(lat-ORG.lat)*KY;
+const dist=(a,b)=>Math.hypot(mX(a.lng)-mX(b.lng),mY(a.lat)-mY(b.lat));
+let pos=null, gpsOn=false, gpsId=null, said={};
+const inTown=()=>pos&&dist(pos,{lat:ORG.lat,lng:ORG.lon})<4000, here=p=>!!(pos&&pos.acc<80&&dist(pos,p)<80);
+function ordered(ids){ if(ids.length<2) return ids.slice();
+  const start=inTown()?pos:{lat:51.44215,lng:5.4769}; let left=ids.map(P), cur=start, out=[];
+  while(left.length){ let bi=0,bd=1e9; left.forEach((p,i)=>{ const d=dist(cur,p); if(d<bd){bd=d;bi=i;} }); cur=left.splice(bi,1)[0]; out.push(cur.id); }
+  const D=(p,q)=>dist(p,q); let better=true, n=out.length, P2=out.map(P);
+  while(better){ better=false; for(let i=0;i<n-2;i++) for(let k=i+1;k<n-1;k++){ const a=i?P2[i-1]:start, b=P2[i], c=P2[k], e=P2[k+1];
+      if(D(a,c)+D(b,e)<D(a,b)+D(c,e)-1){ P2.splice(i,k-i+1,...P2.slice(i,k+1).reverse()); better=true; } } }
+  return P2.map(p=>p.id); }
+function walkKm(ids){ let d=0; for(let i=1;i<ids.length;i++) d+=dist(P(ids[i-1]),P(ids[i])); return d*1.3/1000; }
+const kmTxt=km=>{ const v=(Math.round(km*2)/2).toFixed(1); return S.lang==='nl'?v.replace('.',','):v; };
+const inArea=p=>S.area==='all'||INNER.includes(p.z), areaPlaces=()=>PLACES.filter(inArea);
+const visible=()=>filter==='mine'?PLACES.filter(p=>S.mine.includes(p.id)):filter==='weetje'?[]:PLACES.filter(p=>inArea(p)&&(filter==='all'||p.c===filter));
+const visW=()=>(filter==='all'||filter==='weetje')?WEETJES.filter(w=>S.area==='all'||!w.out):[], W_=id=>WEETJES.find(w=>'w:'+w.id===id);
+const HK=['wc','koffie','kroeg','bank'], HICON={wc:'🚻',koffie:'☕',kroeg:'🍺',bank:'🪑'}, HCOL={wc:'#2f6db5',koffie:'#7a4a22',kroeg:'#b0601a',bank:'#5f7a3a'};
+const hMin=k=>k==='bank'?.9:.3, H_=id=>{ if(!id||id.slice(0,2)!=='h:') return null; const a=id.split(':'), r=(HANDIG[a[1]]||[])[+a[2]]; return r?{k:a[1],i:+a[2],lat:r[0],lng:r[1],n:r[2]||'',f:r[3]||0}:null; };
+
+/* ---------- kaart ---------- */
+const cv=$('#cv'), cx=cv.getContext('2d'), box=$('#mapbox');
+let cw=0,ch=0,dpr=1,V={s:.16,x:0,y:0},raf=0,COL={},fitted=false;
+const sx=x=>(x-V.x)*V.s+cw/2, sy=y=>(y-V.y)*V.s+ch/2;
+function colors(){ const cs=getComputedStyle(document.documentElement), g=n=>cs.getPropertyValue(n).trim();
+  COL={land:g('--land'),water:g('--water'),street:g('--street'),park:g('--park'),rail:g('--rail'),label:g('--label'),halo:g('--halo'),ink:g('--ink'),card:g('--card'),accent:g('--accent'),muted:g('--muted')};
+  CATS.forEach(c=>COL[c]=g('--c-'+c)); }
+/* getekende stad: [naam, breedte in meters, [lat,lng,...]] */
+const CANALS=[
+ ['Dommel',16,[51.4338,5.4816,51.4352,5.4812,51.4370,5.4838,51.4398,5.4852,51.4420,5.4853,51.4440,5.4853,51.4458,5.4842,51.4478,5.4822]],
+ ['Eindhovens Kanaal',22,[51.4376,5.4915,51.4384,5.4980,51.4392,5.5060]]
+];
+const IJ=[];
+const PARKS=[[51.4412,5.4705,51.4408,5.4740,51.4392,5.4738,51.4396,5.4702]];
+const RAIL=[51.4426,5.4655,51.4430,5.4740,51.4432,5.4795,51.4437,5.4850,51.4446,5.4930];
+const STREETS=[
+ ['Emmasingel',2,[51.4416,5.4753,51.4398,5.4751,51.4386,5.4756]],
+ ['Mathildelaan',2,[51.4416,5.4753,51.4421,5.4705]],
+ ['Demer',2,[51.4418,5.4774]],
+ ['Rechtestraat',2,[51.4392,5.4782]],
+ ['Stratumseind',2,[51.4370,5.4800]],
+ ['Vestdijk',2,[51.4424,5.4812,51.4398,5.4815,51.4372,5.4820]],
+ ['Stationsplein',2,[51.4424,5.4770]],
+ ['Dommelstraat',2,[51.4424,5.4812,51.4419,5.4834]],
+ ['Ten Hagestraat',2,[51.4386,5.4817]],
+ ['Tongelresestraat',2,[51.4384,5.4862,51.4374,5.4885]],
+ ['Wal',2,[51.4376,5.4762,51.4364,5.4776]],
+ ['Kennedylaan',2,[51.4441,5.4800]]
+];
+const AREAS=[['Centrum',51.4398,5.4790],['De Bergen',51.4362,5.4738],['Stratum',51.4318,5.4850],['TU/e',51.4478,5.4890],['Strijp-S',51.4482,5.4560],['Philipsdorp',51.4420,5.4618],['Genneper Parken',51.4250,5.4700],['Woensel',51.4560,5.4800]];
+const flat=a=>{ const o=[]; for(let i=0;i<a.length;i+=2) o.push(mX(a[i+1]),mY(a[i])); return o; };
+function pathOf(lines,close){ const p=new Path2D(); lines.forEach(l=>{ for(let k=0;k<l.length;k+=2) k?p.lineTo(l[k],l[k+1]):p.moveTo(l[k],l[k+1]); if(close) p.closePath(); }); return p; }
+const DR={ canals:CANALS.map(c=>({n:c[0],w:c[1],p:flat(c[2])})), streets:STREETS.map(s=>({n:s[0],w:s[1],p:flat(s[2])})) };
+DR.cw=[...new Set(DR.canals.map(c=>c.w))].map(w=>({w,path:pathOf(DR.canals.filter(c=>c.w===w).map(c=>c.p))}));
+DR.sw=[1,2].map(w=>({w,path:pathOf(DR.streets.filter(s=>s.w===w).map(s=>s.p))}));
+DR.ij=pathOf([flat(IJ)],true); DR.park=pathOf(PARKS.map(flat),true); DR.rail=pathOf([flat(RAIL)]);
+DR.labels=DR.canals.concat(DR.streets).filter(r=>r.n);
+let WORLD=null, worldState='idle';
+function loadWorld(){ if(worldState!=='idle') return;
+  if(!window.MW||!MW.Tiles||!window.fetch){ worldState='fail'; return; } worldState='loading';
+  const big=S.area==='all';
+  MW.Tiles.world(big?{lat:ORG.lat,lon:ORG.lon,R:3200,ms:20000,max:36}:{lat:ORG.lat,lon:ORG.lon,R:1400,ms:12000,max:16}).then(w=>{ if(!w||!w.ways||w.ways.length<50) throw new Error('leeg');
+    const water=w.ways.filter(x=>x.w==='water'), park=w.ways.filter(x=>x.w==='park'), roads=w.ways.filter(x=>typeof x.w==='number');
+    roads.forEach(r=>{ let l=0; for(let k=0;k+3<r.p.length;k+=2) l+=Math.hypot(r.p[k+2]-r.p[k],r.p[k+3]-r.p[k+1]); r.len=l; });
+    WORLD={water:pathOf(water.map(x=>x.p),true),park:pathOf(park.map(x=>x.p),true),rw:[1,2,3].map(k=>({w:k,path:pathOf(roads.filter(r=>r.w===k).map(r=>r.p))})),
+      labels:roads.filter(r=>r.n&&r.w>=2).sort((a,b)=>(b.w-a.w)||(b.len-a.len))};
+    worldState='ok'; draw(); }).catch(()=>{ worldState='fail'; draw(); }); }
+function size(){ dpr=window.devicePixelRatio||1; cw=box.clientWidth; ch=box.clientHeight; cv.width=Math.round(cw*dpr); cv.height=Math.round(ch*dpr); }
+function fit(pts,pad){ if(!pts.length||!cw) return; pad=pad||40; const xs=pts.map(p=>mX(p.lng)), ys=pts.map(p=>mY(p.lat));
+  const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+  V.s=Math.max(.06,Math.min(1.4,Math.min((cw-2*pad)/Math.max(120,x1-x0),(ch-2*pad)/Math.max(120,y1-y0)))); V.x=(x0+x1)/2; V.y=(y0+y1)/2; }
+function halo(t,x,y){ cx.lineJoin='round'; cx.lineWidth=3.5; cx.strokeStyle=COL.halo; cx.strokeText(t,x,y); cx.fillText(t,x,y); }
+function roadLabels(list,minPx){ const used=[], seen={}; cx.font='500 11px '+FONT; cx.textAlign='center';
+  list.forEach(r=>{ const n=r.p.length/2; if(n<2) return; const k=Math.max(0,Math.min(n-2,Math.floor(n/2)-1))*2;
+    const ax=sx(r.p[k]),ay=sy(r.p[k+1]),bx=sx(r.p[k+2]),by=sy(r.p[k+3]),mx=(ax+bx)/2,my=(ay+by)/2;
+    if(mx<20||my<14||mx>cw-20||my>ch-14) return; const tw=cx.measureText(r.n).width;
+    let len=r.len; if(len==null){ len=0; for(let i=0;i+3<r.p.length;i+=2) len+=Math.hypot(r.p[i+2]-r.p[i],r.p[i+3]-r.p[i+1]); r.len=len; }
+    if(len*V.s<tw*(minPx||.9)) return; const key=r.n+'|'+Math.round(mx/200)+'|'+Math.round(my/200); if(seen[key]) return;
+    for(const u of used) if(Math.abs(u[0]-mx)<(u[2]+tw)/2+6&&Math.abs(u[1]-my)<15) return; seen[key]=1; used.push([mx,my,tw]);
+    let a=Math.atan2(by-ay,bx-ax); if(a>Math.PI/2) a-=Math.PI; if(a<-Math.PI/2) a+=Math.PI;
+    cx.save(); cx.translate(mx,my); cx.rotate(a); cx.fillStyle=COL.label; halo(r.n,0,4); cx.restore(); }); }
+const FONT='system-ui,-apple-system,"Segoe UI",Roboto,sans-serif', GP={}; CATS.forEach(c=>GP[c]=new Path2D(GLYPH[c]));
+function pin(p,r,hot){ const X=sx(mX(p.lng)),Y=sy(mY(p.lat)); if(X<-30||Y<-30||X>cw+30||Y>ch+30) return;
+  const seen=S.seen[p.id], mine=S.mine.includes(p.id);
+  if(mine){ cx.beginPath(); cx.arc(X,Y,r+4.5,0,7); cx.strokeStyle=COL.accent; cx.lineWidth=2.2; cx.stroke(); }
+  cx.beginPath(); cx.arc(X,Y,r,0,7); cx.globalAlpha=seen&&!hot?.55:1; cx.fillStyle=COL[p.c]; cx.fill(); cx.globalAlpha=1; cx.strokeStyle=COL.card; cx.lineWidth=2; cx.stroke();
+  const k=r*1.25/24; cx.save(); cx.translate(X-12*k,Y-12*k); cx.scale(k,k); cx.fillStyle='#fff'; cx.fill(GP[p.c]); cx.restore();
+  if(seen){ cx.beginPath(); cx.arc(X+r*.75,Y-r*.75,6,0,7); cx.fillStyle=COL.card; cx.fill(); cx.strokeStyle=COL.rust||'#23805a'; cx.lineWidth=1.8; cx.beginPath(); cx.moveTo(X+r*.75-3,Y-r*.75); cx.lineTo(X+r*.75-.8,Y-r*.75+2.4); cx.lineTo(X+r*.75+3,Y-r*.75-2.4); cx.stroke(); } }
+function draw(){ raf=0; if(!cw) size(); if(!cw) return; if(!fitted){ fit(PLACES.filter(p=>INNER.includes(p.z)),34); fitted=true; }
+  const k=dpr*V.s; cx.setTransform(dpr,0,0,dpr,0,0); cx.fillStyle=COL.land; cx.fillRect(0,0,cw,ch); cx.lineCap='round'; cx.lineJoin='round';
+  cx.setTransform(k,0,0,k,dpr*(cw/2-V.x*V.s),dpr*(ch/2-V.y*V.s));
+  if(WORLD){ cx.fillStyle=COL.park; cx.fill(WORLD.park); cx.fillStyle=COL.water; cx.fill(WORLD.water,'evenodd');
+    WORLD.rw.forEach(g=>{ if(g.w===1&&V.s<.35) return; cx.strokeStyle=g.w===1?COL.rail:COL.street; cx.globalAlpha=g.w===1?.5:1; cx.lineWidth=Math.max((g.w===1?1:1.6)/V.s,[0,2.4,7,11][g.w]); cx.stroke(g.path); cx.globalAlpha=1; });
+  } else { cx.fillStyle=COL.park; cx.fill(DR.park); cx.fillStyle=COL.water; cx.fill(DR.ij); DR.cw.forEach(g=>{ cx.strokeStyle=COL.water; cx.lineWidth=Math.max(2.5/V.s,g.w); cx.stroke(g.path); });
+    cx.strokeStyle=COL.rail; cx.lineWidth=Math.max(2/V.s,14); cx.stroke(DR.rail);
+    DR.sw.forEach(g=>{ if(g.w===1&&V.s<.2) return; cx.strokeStyle=COL.street; cx.lineWidth=Math.max(1.2/V.s,g.w===2?10:6); cx.stroke(g.path); }); }
+  cx.setTransform(dpr,0,0,dpr,0,0);
+  if(WORLD){ if(V.s>=.3) roadLabels(WORLD.labels.filter(r=>r.w>=(V.s>=.6?2:3))); }
+  else { if(V.s>=.14) roadLabels(DR.labels.filter(r=>V.s>=.3||r.w>2),.7);
+    cx.font='600 12px '+FONT; cx.textAlign='center'; cx.fillStyle=COL.muted; AREAS.forEach(a=>{ const X=sx(mX(a[2])),Y=sy(mY(a[1])); if(X>0&&Y>0&&X<cw&&Y<ch) halo(a[0].toUpperCase(),X,Y); }); }
+  const vis=visible();
+  if(filter==='mine'&&S.mine.length>1){ const ids=ordered(S.mine); cx.beginPath(); ids.forEach((id,i)=>{ const p=P(id),X=sx(mX(p.lng)),Y=sy(mY(p.lat)); i?cx.lineTo(X,Y):cx.moveTo(X,Y); });
+    cx.strokeStyle=COL.accent; cx.globalAlpha=.7; cx.lineWidth=2; cx.setLineDash([2,7]); cx.stroke(); cx.setLineDash([]); cx.globalAlpha=1; }
+  const r=Math.max(9,Math.min(14,9+V.s*14));
+  HK.forEach(k=>{ if(!S.handy[k]||V.s<hMin(k)) return; const sz=V.s>1.2?22:18; cx.font=(sz-6)+'px '+FONT; cx.textAlign='center';
+    HANDIG[k].forEach((h,i)=>{ const X=sx(mX(h[1])),Y=sy(mY(h[0])); if(X<-15||Y<-15||X>cw+15||Y>ch+15) return; const on=sel==='h:'+k+':'+i;
+      cx.beginPath(); cx.roundRect?cx.roundRect(X-sz/2,Y-sz/2,sz,sz,5):cx.rect(X-sz/2,Y-sz/2,sz,sz); cx.fillStyle=on?HCOL[k]:COL.card; cx.fill(); cx.strokeStyle=HCOL[k]; cx.lineWidth=on?3:1.6; cx.stroke(); cx.fillStyle='#000'; cx.fillText(HICON[k],X,Y+(sz-6)*.36); }); });
+  visW().forEach(w=>{ const X=sx(mX(w.lng)),Y=sy(mY(w.lat)); if(X<-20||Y<-20||X>cw+20||Y>ch+20) return; const on='w:'+w.id===sel, rr=on?10:7.5;
+    cx.beginPath(); cx.arc(X,Y,rr,0,7); cx.fillStyle=on?COL.accent:COL.card; cx.fill(); cx.strokeStyle=COL.accent; cx.lineWidth=1.8; cx.stroke();
+    cx.font='italic 700 '+(on?13:11)+'px Georgia,serif'; cx.textAlign='center'; cx.fillStyle=on?'#fff':COL.accent; cx.fillText('i',X,Y+(on?4.5:4)); });
+  vis.filter(p=>p.id!==sel).sort((a,b)=>a.lat<b.lat?1:-1).forEach(p=>pin(p,r));
+  if(sel&&P(sel)){ const p=P(sel); pin(p,r+4,true); const X=sx(mX(p.lng)),Y=sy(mY(p.lat)); cx.font='600 13px '+FONT; cx.textAlign='center'; cx.fillStyle=COL.ink; const hw=cx.measureText(tx(p).n).width/2+6; halo(tx(p).n,Math.max(hw,Math.min(cw-hw,X)),Y+r+19); }
+  if(pos){ const X=sx(mX(pos.lng)),Y=sy(mY(pos.lat)); if(pos.acc>12){ cx.beginPath(); cx.arc(X,Y,Math.min(160,pos.acc*V.s),0,7); cx.fillStyle='rgba(30,110,220,.14)'; cx.fill(); }
+    cx.beginPath(); cx.arc(X,Y,7,0,7); cx.fillStyle='#1e6edc'; cx.fill(); cx.strokeStyle='#fff'; cx.lineWidth=2.5; cx.stroke(); }
+  cx.font='10px '+FONT; cx.textAlign='right'; cx.fillStyle=COL.muted; cx.fillText(WORLD?MW.Tiles.attr:worldState==='loading'?L().loading:L().drawn,cw-8,ch-6); }
+const redraw=()=>{ if(!raf) raf=requestAnimationFrame(draw); };
+function zoomAt(f,px,py){ const wx=(px-cw/2)/V.s+V.x, wy=(py-ch/2)/V.s+V.y; V.s=Math.max(.06,Math.min(4,V.s*f)); V.x=wx-(px-cw/2)/V.s; V.y=wy-(py-ch/2)/V.s; redraw(); }
+function centerOn(p,minS){ V.x=mX(p.lng); V.y=mY(p.lat); if(minS&&V.s<minS) V.s=minS; redraw(); }
+(function(){ const pt=new Map(); let moved=0, pd=0;
+  const loc=e=>{ const r=cv.getBoundingClientRect(); return [e.clientX-r.left,e.clientY-r.top]; };
+  cv.addEventListener('pointerdown',e=>{ try{cv.setPointerCapture(e.pointerId);}catch(_){ } pt.set(e.pointerId,loc(e)); moved=0; if(pt.size===2){ const a=[...pt.values()]; pd=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); } });
+  cv.addEventListener('pointermove',e=>{ if(!pt.has(e.pointerId)) return; const o=pt.get(e.pointerId), n=loc(e); pt.set(e.pointerId,n);
+    if(pt.size===1){ V.x-=(n[0]-o[0])/V.s; V.y-=(n[1]-o[1])/V.s; moved+=Math.abs(n[0]-o[0])+Math.abs(n[1]-o[1]); redraw(); }
+    else if(pt.size===2){ const a=[...pt.values()], d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]); if(pd) zoomAt(d/pd,(a[0][0]+a[1][0])/2,(a[0][1]+a[1][1])/2); pd=d; moved=99; } });
+  const up=e=>{ if(!pt.has(e.pointerId)) return; const n=pt.get(e.pointerId); pt.delete(e.pointerId); pd=0; if(moved<8&&e.type==='pointerup') tap(n[0],n[1]); };
+  cv.addEventListener('pointerup',up); cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); const n=loc(e); zoomAt(e.deltaY<0?1.2:1/1.2,n[0],n[1]); },{passive:false}); })();
+function tap(x,y){
+  if(moveId){ const p=P(moveId); p.lng=+(ORG.lon+((x-cw/2)/V.s+V.x)/KX).toFixed(5); p.lat=+(ORG.lat-((y-ch/2)/V.s+V.y)/KY).toFixed(5);
+    try{ const o=JSON.parse(localStorage.getItem(PINKEY))||{}; o[p.id]=[p.lat,p.lng]; localStorage.setItem(PINKEY,JSON.stringify(o)); }catch(e){} moveId=null; toast(L().moved); redraw(); return; }
+  let best=null,bd=26; visible().forEach(p=>{ const d=Math.hypot(sx(mX(p.lng))-x,sy(mY(p.lat))-y); if(d<bd){bd=d;best=p.id;} });
+  visW().forEach(w=>{ const d=Math.hypot(sx(mX(w.lng))-x,sy(mY(w.lat))-y)+4; if(d<bd){bd=d;best='w:'+w.id;} });
+  if(!best) HK.forEach(k=>{ if(!S.handy[k]||V.s<hMin(k)) return; HANDIG[k].forEach((h,i)=>{ const d=Math.hypot(sx(mX(h[1]))-x,sy(mY(h[0]))-y)+6; if(d<bd){bd=d;best='h:'+k+':'+i;} }); });
+  sel=best; hpanel=false; if(S.intro){ S.intro=0; save(); } renderCard(); redraw(); }
+box.querySelector('.mapbtns').addEventListener('click',e=>{ const z=e.target.dataset.z; if(!z) return;
+  if(z==='in') zoomAt(1.4,cw/2,ch/2); else if(z==='out') zoomAt(1/1.4,cw/2,ch/2); else if(z==='handy'){ hpanel=!hpanel; sel=null; renderCard(); redraw(); } else if(z==='fit'){ const pts=visible().concat(visW()); fit(pts.length?pts:areaPlaces(),34); redraw(); } else gps(); });
+new ResizeObserver(()=>{ size(); redraw(); }).observe(box);
+
+/* ---------- locatie ---------- */
+function mapMsg(t){ const e=$('#mapmsg'); e.textContent=t||''; e.style.display=t?'block':'none'; }
+function gps(){ const b=box.querySelector('[data-z=me]');
+  if(gpsOn){ if(pos&&inTown()) centerOn(pos,.9); else if(pos) mapMsg(L().gpsFar(Math.round(dist(pos,{lat:ORG.lat,lng:ORG.lon})/1000))); return; }
+  if(!navigator.geolocation){ mapMsg(L().gpsOff); return; } gpsOn=true; b.classList.add('act'); mapMsg(L().gpsSeek); let first=true;
+  try{ gpsId=navigator.geolocation.watchPosition(g=>{ pos={lat:g.coords.latitude,lng:g.coords.longitude,acc:g.coords.accuracy||0};
+      if(inTown()){ mapMsg(''); if(first) centerOn(pos,.9); } else mapMsg(L().gpsFar(Math.round(dist(pos,{lat:ORG.lat,lng:ORG.lon})/1000))); first=false; arrive(); redraw(); if(view==='list') renderList(); else renderCard(); },
+    err=>{ if(err.code===1||!pos){ gpsOn=false; b.classList.remove('act'); try{navigator.geolocation.clearWatch(gpsId);}catch(_){ } mapMsg(L().gpsOff); setTimeout(()=>mapMsg(''),5000); } },
+    {enableHighAccuracy:true,maximumAge:5000,timeout:20000}); }catch(e){ gpsOn=false; b.classList.remove('act'); mapMsg(L().gpsOff); } }
+function arrive(){ if(!pos||pos.acc>80||$('#sheet').classList.contains('on')) return; let best=null,bd=40; areaPlaces().forEach(p=>{ const d=dist(pos,p); if(d<bd&&!said[p.id]&&!S.seen[p.id]){bd=d;best=p;} });
+  if(best){ said[best.id]=1; sel=best.id; try{ navigator.vibrate&&navigator.vibrate(120); }catch(e){} toast(L().youAt(tx(best).n)); openStory(best.id); return; }
+  let bw=null,bwd=35; WEETJES.filter(w=>S.area==='all'||!w.out).forEach(w=>{ const d=dist(pos,w); if(d<bwd&&!said['w:'+w.id]){bwd=d;bw=w;} });
+  if(bw&&!H_(sel)){ said['w:'+bw.id]=1; sel='w:'+bw.id; try{ navigator.vibrate&&navigator.vibrate([60,60,60]); }catch(e){} toast(L().wNear(bw[S.lang].n)); renderCard(); redraw(); } }
+
+/* ---------- schermen ---------- */
+function renderHead(){ document.documentElement.lang=S.lang; $('#sub').textContent=L().sub; $('#lang').textContent=S.lang==='nl'?'English':'Nederlands';
+  $('#count').textContent=L().seenOf(areaPlaces().filter(p=>S.seen[p.id]).length,areaPlaces().length); $('#sheetBack').textContent=L().back;
+  $('#chips').innerHTML='<button class="chip txt" data-f="all" aria-pressed="'+(filter==='all')+'">'+L().all+'</button>'+
+    '<button class="chip txt" data-f="mine" aria-pressed="'+(filter==='mine')+'">'+L().mine+' · '+S.mine.length+'</button>'+
+    '<button class="chip" data-f="weetje" aria-pressed="'+(filter==='weetje')+'"><span class="dot" style="background:var(--card);border:1.8px solid var(--accent);color:var(--accent);font:italic 700 12px Georgia,serif">i</span>'+L().weetjes+' · '+WEETJES.filter(w=>S.area==='all'||!w.out).length+'</button>'+
+    CATS.map(c=>'<button class="chip" data-f="'+c+'" aria-pressed="'+(filter===c)+'">'+dotHTML(c)+L().cat[c]+'</button>').join('');
+  $('#tabs').innerHTML=[['map',L().tabMap],['list',L().tabList],['tips',L().tabTips]].map(t=>'<button role="tab" data-v="'+t[0]+'" aria-selected="'+(view===t[0])+'">'+t[1]+'</button>').join('');
+  [['in','Zoom in'],['out','Zoom out'],['fit',S.lang==='nl'?'Alles tonen':'Show all'],['me',S.lang==='nl'?'Mijn locatie':'My location']].forEach(a=>box.querySelector('[data-z='+a[0]+']').setAttribute('aria-label',a[1])); }
+function dTxt(p){ return inTown()?L().away(dist(pos,p)):''; }
+function renderCard(){ const c=$('#card'); const hbtn=box.querySelector('[data-z=handy]'); if(hbtn) hbtn.classList.toggle('act',hpanel||HK.some(k=>S.handy[k]));
+  if(hpanel){ c.innerHTML='<div class="kick">'+L().handyH+'<span class="dist"><button class="lnk" data-a="hclose">'+L().close+'</button></span></div><p class="small" style="margin:0">'+L().handyP+'</p><div class="hchips">'+HK.map(k=>'<button class="chip" data-h="'+k+'" aria-pressed="'+!!S.handy[k]+'">'+HICON[k]+' '+L().hk[k]+'</button>').join('')+'</div><div class="row"><button class="btn" data-a="nearwc">🚻 '+L().nearWc+'</button></div><p class="small" style="margin:0">'+L().hOsm+'</p>'; return; }
+  const hh=H_(sel); if(hh){ const kind=hh.k==='kroeg'&&hh.f===2?'terras':hh.k, bits=[];
+    if(hh.k==='wc'){ if(hh.f&1) bits.push(L().hFee); if(hh.f&2) bits.push(L().hFree); if(hh.f&4) bits.push(L().hWheel); if(hh.f&8) bits.push(L().hUrinal); }
+    if(hh.k==='kroeg'&&hh.f===1) bits.push(L().hTerras);
+    c.innerHTML='<div class="kick"><span style="font-size:16px">'+HICON[hh.k]+'</span>'+L().hk1[kind]+'<span class="dist">'+dTxt(hh)+'</span></div><h2>'+esc(hh.n||L().hk1[kind])+'</h2>'+(bits.length?'<p class="small">'+esc(bits.join(' · '))+'</p>':'')+
+      '<div class="row"><a class="btn pri" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&travelmode=walking&destination='+hh.lat+','+hh.lng+'">'+L().walkTo+'</a><button class="btn quiet" data-a="handy">'+L().handyH+'</button></div>'; return; }
+  if(!sel&&filter==='mine'&&S.mine.length){ const m=ordered(S.mine), km=walkKm(m); c.innerHTML='<h2>'+L().mineTitle+'</h2><p>'+L().mineSum(m.length,kmTxt(km),L().hours(km/4.5+m.length*6/60))+' '+L().mineTap+'</p><div class="row"><button class="btn" data-a="pick">'+L().pickMore+'</button><button class="btn quiet" data-a="showall">'+L().showAll+'</button></div><div class="row" style="gap:16px"><a class="lnk" target="_blank" rel="noopener" href="'+mapsRoute(m)+'">'+L().routeMaps+' ↗</a><button class="lnk" data-a="share">'+L().share+'</button></div>'; return; }
+  if(!sel){ c.innerHTML=S.intro?(ART?'<img class="hero" src="img/hero.webp" alt="">':'')+'<h2>'+L().introH(areaPlaces().length)+'</h2><p>'+L().introP+'</p><div class="row"><button class="btn pri" data-a="surprise">'+L().surprise+'</button><button class="btn" data-a="pick">'+L().pickOwn+'</button><button class="btn" data-a="tips">'+L().pickList+'</button></div>'
+      :'<div class="row"><button class="btn pri" data-a="surprise">'+L().surprise+'</button><button class="btn" data-a="tips">'+L().pickList+'</button><span class="dist">'+visible().length+' '+L().tabList.toLowerCase()+'</span></div>'; return; }
+  const w=W_(sel); if(w){ const near=visW().filter(x=>x!==w).sort((a,b)=>dist(w,a)-dist(w,b))[0];
+    c.innerHTML='<div class="kick"><span class="dot" style="background:var(--accent);color:#fff;font:italic 700 12px Georgia,serif">i</span>'+L().weetje+'<span class="dist">'+dTxt(w)+'</span></div><h2>'+esc(w[S.lang].n)+'</h2><p>'+esc(w[S.lang].t)+'</p>'+
+      '<div class="row"><button class="btn" data-w="'+near.id+'">'+L().nextW+' →</button>'+(here(w)?'':'<a class="btn quiet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+w.lat+','+w.lng+'">'+L().maps+' ↗</a>')+'</div>'; return; }
+  const p=P(sel), t=tx(p), mine=S.mine.includes(p.id);
+  c.innerHTML='<div class="kick">'+dotHTML(p.c)+L().cat[p.c]+(p.t?'<span class="tag">'+L().busy+'</span>':'')+'<span class="dist">'+dTxt(p)+'</span></div><h2>'+esc(t.n)+'</h2><p>'+esc(t.k)+'</p>'+
+    '<div class="row"><button class="btn pri" data-a="read">'+L().read+'</button><button class="btn'+(mine?' on':'')+'" data-a="mine">'+(mine?L().added:L().add)+'</button></div>'; }
+function renderList(){ const vis=visible(), row=p=>pick?'<div class="item pick'+(S.mine.includes(p.id)?' chosen':'')+'"><button class="open" data-open="'+p.id+'">'+dotHTML(p.c)+'<span><b>'+esc(tx(p).n)+'</b><span class="k">'+esc(tx(p).k)+'</span></span><span class="meta">'+dTxt(p)+'</span></button><button class="pk'+(S.mine.includes(p.id)?' on':'')+'" data-pick="'+p.id+'" aria-pressed="'+S.mine.includes(p.id)+'" aria-label="'+esc(tx(p).n)+'">'+(S.mine.includes(p.id)?'✓':'+')+'</button></div>':'<button class="item'+(S.seen[p.id]?' seen':'')+'" data-id="'+p.id+'">'+dotHTML(p.c)+'<span><b>'+esc(tx(p).n)+'</b><span class="k">'+esc(tx(p).k)+'</span></span><span class="meta">'+dTxt(p)+(p.t?'<br>'+L().busy:'')+'</span></button>';
+  let h=pick?'<p class="small" style="margin:10px 0 0">'+L().pickH+'</p>':''; if(inTown()) h+='<div class="row" style="margin:6px 0 4px"><button class="pill" data-a="sort">'+(sortNear?L().sortZone:L().sortNear)+'</button></div>';
+  if(filter==='weetje'){ $('#list').innerHTML='<h3>'+L().weetjes+'</h3>'+visW().slice().sort((a,b)=>inTown()?dist(pos,a)-dist(pos,b):0).map(w=>'<button class="item" data-w="'+w.id+'"><span class="dot" style="background:var(--card);border:1.8px solid var(--accent);color:var(--accent);font:italic 700 14px Georgia,serif">i</span><span><b>'+esc(w[S.lang].n)+'</b><span class="k">'+esc(w[S.lang].t)+'</span></span><span class="meta">'+dTxt(w)+'</span></button>').join(''); return; }
+  if(filter==='mine'&&!vis.length) h+='<p class="small" style="margin-top:14px">'+L().mineEmpty+'</p>';
+  if(sortNear&&inTown()) h+='<h3>'+L().sortNear+'</h3>'+vis.slice().sort((a,b)=>dist(pos,a)-dist(pos,b)).map(row).join('');
+  else if(filter==='mine') h+='<h3>'+L().mine+'</h3>'+ordered(S.mine).map(id=>row(P(id))).join('');
+  else ZONES.forEach(z=>{ const a=vis.filter(p=>p.z===z); if(a.length) h+='<h3>'+L().z[z]+'</h3>'+a.map(row).join(''); });
+  $('#list').innerHTML=h; }
+function renderTips(){ const m=ordered(S.mine); let h='<h3>'+L().areaH+'</h3><div class="box"><p>'+L().areaP+'</p><div class="row"><button class="btn'+(S.area!=='all'?' on':'')+'" data-area="in">'+L().areaIn+'</button><button class="btn'+(S.area==='all'?' on':'')+'" data-area="all">'+L().areaAll+'</button></div></div>';
+  h+='<h3>'+L().mine+'</h3><div class="box">';
+  if(m.length){ const km=walkKm(m); h+='<p>'+L().mineSum(m.length,kmTxt(km),L().hours(km/4.5+m.length*6/60))+'</p><div class="row"><button class="btn pri" data-a="showmine">'+L().showMine+'</button><button class="btn" data-a="pick">'+L().pickMore+'</button><button class="btn quiet" data-a="clear">'+L().clear+'</button></div>'; }
+  else h+='<h4>'+L().ownH+'</h4><p>'+L().ownP+'</p><button class="btn pri" data-a="pick">'+L().pickGo+'</button>';
+  h+='</div><h3>'+L().ready+'</h3>'+SETS.map(s=>{ const ids=ordered(s.ids); return '<div class="box">'+(ART&&SETART[s.id]?'<img class="set" src="img/set-'+s.id+'.webp" alt="" loading="lazy">':'')+'<h4>'+esc(s[S.lang].n)+'</h4><p>'+esc(s[S.lang].d)+'<br><span class="small">'+L().setMeta(ids.length,kmTxt(walkKm(ids)))+'</span></p><button class="btn" data-set="'+s.id+'">'+L().take+'</button></div>'; }).join('');
+  const n=SPOT.filter(s=>S.spot[s.id]).length;
+  h+='<h3>'+L().spotH+' · '+L().spotN(n,SPOT.length)+'</h3><div class="box"><p>'+L().spotP+'</p>'+SPOT.map(s=>'<div class="spot"><input type="checkbox" id="sp-'+s.id+'" data-spot="'+s.id+'"'+(S.spot[s.id]?' checked':'')+'>'+(SPOTART[s.id]?'<img src="img/spot-'+s.id+'.webp" alt="" loading="lazy">':'')+'<label for="sp-'+s.id+'"><b>'+esc(s[S.lang][0])+'</b><span>'+esc(s[S.lang][1])+'</span></label></div>').join('')+'</div>';
+  h+='<h3>'+L().offH+'</h3><div class="box"><p>'+L().offP+'</p><button class="btn" data-a="offline">'+L().offGo+'</button></div>';
+  h+='<h3>'+L().aboutH+'</h3><div class="box"><p>'+L().aboutP+'</p><button class="btn quiet" data-a="reset">'+L().reset+'</button></div>';
+  h+='<h3>'+L().oldH+'</h3><div class="box"><p>'+L().oldP+'</p><a class="btn quiet" href="'+(S.lang==='en'?'oud/en/':'oud/')+'">'+L().oldGo+' →</a></div>';
+  if(CREDITS.length) h+='<h3>'+L().credH+'</h3><div class="box"><p>'+L().credP+'</p>'+CREDITS.map(c=>'<p class="small" style="margin:0 0 6px">'+esc(tx(P(c.id)).n)+': <a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.maker)+'</a>, '+esc(c.lic)+'</p>').join('')+'</div>';
+  if(test){ let pp='{}'; try{ pp=localStorage.getItem(PINKEY)||'{}'; }catch(e){} h+='<h3>'+L().pins+'</h3><pre>'+esc(pp)+'</pre>'; }
+  $('#tips').innerHTML=h; }
+function openStory(id){ const p=P(id), t=tx(p), mine=S.mine.includes(id), seen=S.seen[id]; sel=id;
+  const near=PLACES.filter(q=>q.id!==id).sort((a,b)=>dist(p,a)-dist(p,b)).slice(0,3);
+  $('#sheetPos').textContent=L().z[p.z];
+  const cr=CREDITS.find(c=>c.id===id);
+  $('#sheetIn').innerHTML=(IMG[id]?'<img class="ph" src="img/'+id+'.webp" alt="">'+(ILLUS[id]?'<p class="cred">'+L().illus+'</p>':cr?'<p class="cred">'+L().photo+': '+esc(cr.maker)+', '+esc(cr.lic)+'</p>':''):'')+'<div class="kick" style="margin-top:6px">'+dotHTML(p.c)+L().cat[p.c]+(p.t?'<span class="tag">'+L().busy+'</span>':'')+'</div><h2>'+esc(t.n)+'</h2><p class="addr">'+esc(p.a)+(dTxt(p)?' · '+dTxt(p):'')+'</p>'+
+    '<p class="pull" style="--cc:var(--c-'+p.c+')">'+esc(t.k)+'</p><div class="story">'+t.s.map(x=>'<p>'+esc(x)+'</p>').join('')+'</div><div class="tip"><b>'+L().tip+'</b>'+esc(t.tip)+'</div>'+
+    '<div class="row"><button class="btn'+(seen?' on':' pri')+'" data-a="seen">'+(seen?L().beenOn:L().been)+'</button><button class="btn'+(mine?' on':'')+'" data-a="mine">'+(mine?L().added:L().add)+'</button></div>'+
+    '<div class="row" style="margin-top:8px"><button class="btn quiet" data-a="onmap">'+L().onMap+'</button>'+(here(p)?'':'<a class="btn quiet" target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query='+p.lat+','+p.lng+'">'+L().maps+' ↗</a>')+(test?'<button class="btn quiet" data-a="move">'+L().move+'</button>':'')+'</div>'+
+    '<h3>'+L().near+'</h3>'+near.map(q=>'<button class="item" data-id="'+q.id+'">'+dotHTML(q.c)+'<span><b>'+esc(tx(q).n)+'</b><span class="k">'+esc(tx(q).k)+'</span></span><span class="meta">'+L().away(dist(p,q))+'</span></button>').join('');
+  $('#sheet').classList.add('on'); $('#sheetIn').scrollTop=0; $('#sheetBack').focus(); }
+function closeStory(){ $('#sheet').classList.remove('on'); renderAll(); }
+function setView(v){ view=v; ['Map','List','Tips'].forEach(n=>$('#v'+n).classList.toggle('on',n.toLowerCase()===v)); renderAll(); if(v==='map'){ size(); redraw(); } }
+function renderPick(){ const b=$('#pickbar'); const was=b.classList.contains('on'); b.classList.toggle('on',pick); if(was!==pick&&view==='map') size(); if(!pick) return; const m=ordered(S.mine); b.innerHTML='<span class="t"><b>'+L().pickN(m.length,kmTxt(walkKm(m)))+'</b><button class="pill" data-a="pickstop" style="margin-top:4px">'+L().pickStop+'</button></span><button class="btn pri" data-a="pickdone"'+(m.length?'':' disabled')+'>'+L().pickDone+' →</button>'; }
+function renderAll(){ renderHead(); renderPick(); renderCard(); if(view==='list') renderList(); if(view==='tips') renderTips(); redraw(); }
+function setArea(a){ if(S.area===a) return; S.area=a; save(); WORLD=null; worldState='idle'; loadWorld(); if(sel&&P(sel)&&!inArea(P(sel))) sel=null; fit(areaPlaces(),34); renderAll(); }
+function mapsRoute(ids){ const ll=id=>P(id).lat+','+P(id).lng, a=ids.slice(0,10), last=a.pop();
+  return 'https://www.google.com/maps/dir/?api=1&travelmode=walking'+(inTown()||!a.length?'':'&origin='+ll(a.shift()))+'&destination='+ll(last)+(a.length?'&waypoints='+encodeURIComponent(a.map(ll).join('|')):''); }
+function share(){ const u=location.href.split('#')[0]+'#w='+S.mine.join(',');
+  if(navigator.share){ navigator.share({title:'Eindhoven Achterom',text:L().mineTitle,url:u}).catch(()=>{}); return; }
+  try{ navigator.clipboard.writeText(u).then(()=>toast(L().shared),()=>prompt('',u)); }catch(e){ prompt('',u); } }
+function nearWc(){ if(!pos||!inTown()){ toast(L().nearWcNo); if(!gpsOn) gps(); return; }
+  let bi=-1,bd=1e9; HANDIG.wc.forEach((h,i)=>{ if(h[3]&8) return; const d=dist(pos,{lat:h[0],lng:h[1]}); if(d<bd){bd=d;bi=i;} }); if(bi<0) return;
+  S.handy.wc=1; save(); hpanel=false; sel='h:wc:'+bi; if(view!=='map') setView('map'); const h=H_(sel); fit([pos,h],60); redraw(); renderCard(); }
+function offline(btn){ const sw=navigator.serviceWorker; if(!sw||!sw.controller){ toast(L().offNo); return; }
+  btn.disabled=true; sw.addEventListener('message',e=>{ const d=e.data||{}; if(d.of){ btn.textContent=d.done<d.of?L().offBusy(d.done,d.of):L().offDone; } }); sw.controller.postMessage('all'); }
+function toggleMine(id){ const i=S.mine.indexOf(id); i<0?S.mine.push(id):S.mine.splice(i,1); save(); }
+function surprise(){ const pool=areaPlaces().filter(p=>!S.seen[p.id]&&p.id!==sel); if(!pool.length){ toast(L().noSurprise); return; }
+  const near=inTown()?pool.slice().sort((a,b)=>dist(pos,a)-dist(pos,b)).slice(0,8):pool; const p=near[Math.floor(Math.random()*near.length)];
+  filter='all'; sel=p.id; S.intro=0; save(); renderAll(); centerOn(p,.7); }
+
+/* ---------- bediening ---------- */
+let brandTaps=0, brandT=0;
+$('#brand').onclick=()=>{ clearTimeout(brandT); brandT=setTimeout(()=>brandTaps=0,1500); if(++brandTaps>=5){ brandTaps=0; test=!test; toast(test?L().testOn:L().testOff); renderAll(); } };
+$('#lang').onclick=()=>{ S.lang=S.lang==='nl'?'en':'nl'; save(); renderAll(); if($('#sheet').classList.contains('on')) openStory(sel); };
+$('#chips').onclick=e=>{ const b=e.target.closest('[data-f]'); if(!b) return; filter=b.dataset.f; if(sel&&!visible().some(p=>p.id===sel)) sel=null; renderAll(); const pts=visible().concat(visW()); if(view==='map'&&pts.length){ fit(pts,40); redraw(); } };
+$('#tabs').onclick=e=>{ const b=e.target.closest('[data-v]'); if(b) setView(b.dataset.v); };
+$('#sheetBack').onclick=closeStory;
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&$('#sheet').classList.contains('on')) closeStory(); });
+document.addEventListener('click',e=>{ const it=e.target.closest('.item[data-id]'); if(it){ openStory(it.dataset.id); return; }
+  const ar=e.target.closest('[data-area]'); if(ar){ setArea(ar.dataset.area); renderTips(); toast(S.area==='all'?L().areaSetAll:L().areaSetIn); return; }
+  const wb=e.target.closest('[data-w]'); if(wb){ sel='w:'+wb.dataset.w; S.intro=0; save(); if(view!=='map') setView('map'); else renderAll(); centerOn(W_(sel),.7); return; }
+  const st=e.target.closest('[data-set]'); if(st){ if(SETS.find(s=>s.id===st.dataset.set).ids.some(i=>!INNER.includes(P(i).z))&&S.area!=='all') setArea('all'); pick=false; S.mine=SETS.find(s=>s.id===st.dataset.set).ids.slice(); S.intro=0; save(); filter='mine'; sel=null; setView('map'); fit(visible(),40); redraw(); toast(L().taken); return; }
+  const hc=e.target.closest('[data-h]'); if(hc){ const k=hc.dataset.h; S.handy[k]=S.handy[k]?0:1; save(); if(S.handy[k]&&V.s<hMin(k)){ V.s=hMin(k)+.05; if(pos&&inTown()){ V.x=mX(pos.lng); V.y=mY(pos.lat); } } renderCard(); redraw(); return; }
+  const op=e.target.closest('[data-open]'); if(op){ openStory(op.dataset.open); return; }
+  const pk=e.target.closest('[data-pick]'); if(pk){ toggleMine(pk.dataset.pick); renderAll(); return; }
+  const b=e.target.closest('[data-a]'); if(!b) return; const a=b.dataset.a;
+  if(a==='pick'){ pick=true; S.intro=0; save(); if(filter==='mine'||filter==='weetje') filter='all'; sel=null; setView('list'); $('#list').scrollTop=0; }
+  else if(a==='handy'){ hpanel=true; sel=null; renderCard(); redraw(); }
+  else if(a==='hclose'){ hpanel=false; renderCard(); }
+  else if(a==='nearwc') nearWc();
+  else if(a==='share') share();
+  else if(a==='offline') offline(b);
+  else if(a==='showall'){ filter='all'; sel=null; renderAll(); fit(areaPlaces(),34); redraw(); }
+  else if(a==='pickstop'){ pick=false; renderAll(); }
+  else if(a==='pickdone'){ pick=false; if(!S.mine.length) return renderAll(); filter='mine'; sel=null; setView('map'); fit(visible(),40); redraw(); }
+  else if(a==='surprise') surprise(); else if(a==='tips') setView('tips'); else if(a==='read') openStory(sel);
+  else if(a==='mine'){ toggleMine(sel); if($('#sheet').classList.contains('on')) openStory(sel); else renderAll(); }
+  else if(a==='seen'){ S.seen[sel]?delete S.seen[sel]:S.seen[sel]=1; save(); openStory(sel); renderHead(); }
+  else if(a==='onmap'){ $('#sheet').classList.remove('on'); if(!visible().some(p=>p.id===sel)) filter='all'; setView('map'); centerOn(P(sel),.9); }
+  else if(a==='move'){ moveId=sel; $('#sheet').classList.remove('on'); setView('map'); toast(L().moveGo); }
+  else if(a==='sort'){ sortNear=!sortNear; renderList(); }
+  else if(a==='showmine'){ filter='mine'; sel=null; setView('map'); fit(visible(),40); redraw(); }
+  else if(a==='clear'){ S.mine=[]; save(); if(filter==='mine') filter='all'; renderAll(); }
+  else if(a==='reset'){ if(b.dataset.sure){ S.seen={}; S.mine=[]; S.spot={}; S.intro=1; save(); filter='all'; sel=null; renderAll(); toast(L().resetDone); } else { b.dataset.sure=1; b.textContent=L().reset2; } } });
+document.addEventListener('change',e=>{ const s=e.target.dataset&&e.target.dataset.spot; if(s){ e.target.checked?S.spot[s]=1:delete S.spot[s]; save(); renderTips(); } });
+(function(){ const m=/[#&]w=([a-z0-9,_-]+)/i.exec(location.hash); if(!m) return; const ids=m[1].split(',').filter(id=>P(id)); if(!ids.length) return;
+  S.mine=ids; S.intro=0; if(ids.some(i=>!INNER.includes(P(i).z))) S.area='all'; save(); filter='mine'; setTimeout(()=>{ fit(visible(),40); redraw(); toast(L().gotShared(ids.length)); },300);
+  try{ history.replaceState(null,'',location.pathname+location.search); }catch(e){} })();
+const HAS_HANDY=HK.some(k=>HANDIG[k]&&HANDIG[k].length); if(!HAS_HANDY){ const hb=box.querySelector('[data-z="handy"]'); if(hb) hb.remove(); }
+colors(); renderAll(); loadWorld();
+try{ if('serviceWorker' in navigator&&location.protocol==='https:'&&/github\.io$/.test(location.hostname)) navigator.serviceWorker.register('sw.js'); }catch(e){}
+if(document.fonts&&document.fonts.ready) document.fonts.ready.then(redraw);
+</script>
+</body>
+</html>

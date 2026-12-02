@@ -2,7 +2,7 @@
 """Maakt en/index.html uit index.html.
    - zet de Engelse teksten uit _tools/en.js erin (plekken, routes, weetjes, kaartnamen)
    - vertaalt de schermteksten met de lijst UI hieronder
-   - past de paden aan (../shared, ../img) en gebruikt een eigen opslagsleutel
+   - past de paden aan (../../shared, ../../img) en gebruikt een eigen opslagsleutel
    Draai na elke wijziging van index.html:  python3 _tools/build_en.py
    Het script stopt met een melding als een Nederlandse tekst uit de lijst niet meer in index.html staat."""
 import re, sys, pathlib
@@ -24,9 +24,9 @@ rep("function groep(id){", mapp.strip() + "\nfunction groep(id){", 1)
 
 # 2) paden, taal, opslag
 rep('<html lang="nl">', '<html lang="en">', 1)
-rep('src="shared/tiles.js', 'src="../shared/tiles.js', 1)
-rep('src="img/', 'src="../img/')
-rep('content="img/og.jpg"', 'content="../img/og.jpg"', 1)
+rep('src="../shared/tiles.js', 'src="../../shared/tiles.js', 1)
+rep('src="../img/', 'src="../../img/')
+rep('content="../img/og.jpg"', 'content="../../img/og.jpg"', 1)
 rep("const KEY='gloeidraad.v1'", "const KEY='gloeidraad.en.v1'", 1)
 rep("""'<p class="small" style="text-align:center"><a href="en/">English version</a></p>'""", """'<p class="small" style="text-align:center"><a href="../">Nederlandse versie</a></p>'""", 1)
 

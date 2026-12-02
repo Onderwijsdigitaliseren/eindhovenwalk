@@ -57,3 +57,36 @@ Alle beelden staan in deze map. Er hoeft niets meer gemaakt te worden om te kunn
 ## Kan erbij (niet nodig)
 - Een weetje krijgt een plaatje als er `img/<code>.webp` staat: `w-pins`, `w-abbe`, `w-adm`, `w-pater`, `w-fiets`, `w-muziek`, `w-dommel`, `w-tue`, `w-hubble`, `w-spar`.
 - Een tweede beeld na de opdracht: `img/<code>-2.webp` (nu alleen `sta-2`).
+
+---
+
+# Eindhoven Achterom (nieuwe wandeling, 2 december 2026)
+
+De nieuwe vrije wandeling gebruikt dezelfde map `img/`. Alle 18 plekken van De Gloeidraad hebben hun foto al (zelfde bestandsnamen). `hero.webp` en `og.jpg` worden hergebruikt. Het app-icoon (`icon-180.png`, `icon-192.png`, `icon-512.png`: witte gloeilamp op amber) is door Claude getekend.
+
+## Nieuwe plekken zonder beeld (16)
+Foto of illustratie, liefst liggend (ongeveer 3:2), WebP. Zet het bestand in `img/` en laat het id in `IMG` aanzetten (en bij een Commons-foto: maker, licentie en link in `CREDITS` en `BRONNEN.md`).
+
+| Bestand | Plek | Idee |
+|---|---|---|
+| `kleineberg.webp` | De Kleine Berg | straatje met kleine winkels en terrassen |
+| `houben.webp` | Het worstenbroodje (Willemstraat 39) | worstenbroodjes op de toonbank; geen logo |
+| `wilhelmina.webp` | Het Wilhelminaplein | terrassen onder de bomen, avond |
+| `kazerne.webp` | De Kazerne (Paradijslaan 2) | binnenplaats of gevel |
+| `brouw.webp` | De Stadsbrouwerij (Bleekweg 1) | gebouw aan de Dommel |
+| `vanabbe.webp` | Het Van Abbemuseum | oude gebouw met de toren, of de Dommel ervoor |
+| `pater.webp` | De Paterskerk en Mariënhage | spits met het Christusbeeld |
+| `pins.webp` | De Flying Pins (Kennedylaan) | de gele kegels |
+| `philipsdorp.webp` | Philipsdorp | straatje met de arbeiderswoningen |
+| `klok.webp` | Het Klokgebouw, Strijp-S | gevel met de klok |
+| `natlab.webp` | Het NatLab | gebouw aan de Kastanjelaan |
+| `trudo.webp` | Het verticale bos (Trudo Toren) | toren met bomen |
+| `evoluon.webp` | Het Evoluon | de schotel |
+| `berenkuil.webp` | De Berenkuil | graffiti in de kuil |
+| `stadswandel.webp` | Het Stadswandelpark | vijver met beeld |
+| `gennep.webp` | De Genneper watermolen | molen aan de Dommel |
+
+## Optioneel
+- Lijstjeskoppen (1200×500): `set-kort`, `set-philips`, `set-raar`, `set-borrel`, `set-bouw`, `set-oorlog`, `set-tech`, `set-stil`, `set-strijploop`, `set-dommelloop`. Aanzetten in `SETART`.
+- Spot-tekeningen (vierkant, 256×256): `spot-code`, `spot-licht`, `spot-stolp`, `spot-mural`, `spot-dommel`, `spot-worst`, `spot-fietser`, `spot-lamp`. Aanzetten in `SPOTART`.
+- Nog steeds open: een eigen foto voor `ath.webp` (kernreactor).

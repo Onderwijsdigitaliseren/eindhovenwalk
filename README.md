@@ -1,20 +1,39 @@
-# Eindhovenwalk – De Gloeidraad
+# Eindhovenwalk
 
-Puzzelwandeling door de binnenstad van Eindhoven, van Enigma Mystery. Statische site voor GitHub Pages, geen build-stap.
+Twee stadswandelingen door Eindhoven, van Enigma Mystery. Statische site voor GitHub Pages.
+
+- **Eindhoven Achterom** (nieuw, op `/`): vrije wandeling zonder vaste route, net als Amsterdam Achterom. 34 plekken en 14 losse weetjes op de kaart, elk met een kort verhaal. Nederlands en Engels in één bestand (knop rechtsboven).
+- **De Gloeidraad / The Filament** (oud, op `/oud/` en `/oud/en/`): de puzzelwandeling met Tonnie, vaste routes van 1, 1,5 en 2 uur en de lampenkist. Blijft werken; link onderaan Lijstjes in de nieuwe wandeling.
 
 ```
-/index.html        de hele wandeling: plekken (STOPS), weetjes (WEETJES), varianten (ROUTES), kaart, schermen
-/shared/tiles.js   kaartgegevens uit OpenStreetMap-vectortegels (OpenFreeMap); kopie uit de test-repo (wandel/shared/tiles.js)
-/img/              artwork, zie img/ARTWORK.md en img/BRONNEN.md; alles optioneel
-/en/index.html     Engelse versie (The Filament); NIET met de hand aanpassen, wordt gemaakt door _tools/build_en.py
-/_tools/en.js      Engelse teksten: plekken, routes, weetjes, kaartnamen
-/_tools/build_en.py  maakt en/index.html uit index.html + en.js + de lijst schermteksten in het script
+/index.html          Eindhoven Achterom; NIET met de hand aanpassen, wordt gemaakt door _tools/build.py
+/sw.js               offline (service worker); ook gemaakt door _tools/build.py
+/manifest.webmanifest
+/_src/app.html       schermen, kaart, knopteksten (T.nl / T.en), getekende plattegrond (CANALS, STREETS, AREAS), IMG en CREDITS
+/_src/places.js      plekken (PLACES, met adres in a), kant-en-klare lijstjes (SETS) en Onderweg spotten (SPOT), NL + EN
+/_src/weetjes.js     losse weetjes (WEETJES); out:1 = buiten de binnenstad
+/_src/handig.js      wc, koffie, kroeg, bankjes uit OpenStreetMap; nu nog leeg
+/_src/tiles.js       kaartgegevens uit OpenStreetMap-vectortegels (OpenFreeMap); kopie van shared/tiles.js
+/_src/sw.js          bron van /sw.js
+/_tools/build.py     python3 _tools/build.py  →  index.html en sw.js
+/_tools/handig-ophalen.html   in de browser openen om handig.js te maken
+/oud/                De Gloeidraad (oud/index.html, oud/en/index.html, oud/_tools/ met en.js en build_en.py)
+/shared/tiles.js     gebruikt door de oude wandeling
+/img/                artwork, zie img/ARTWORK.md en img/BRONNEN.md
 ```
 
-- Varianten: proefronde (3 plekken), kort ± 1 uur (9), middel ± 1,5 uur (13), lang ± 2 uur (18). Start en finish: de Bijenkorf, 18 Septemberplein.
-- De punten staan vast (coördinaten in `STOPS`). De kaart haalt straten, water en groen op rond 51.4410, 5.4790 (R 750 m). Lukt dat niet, dan tekent de pagina een eenvoudige plattegrond.
-- Testhulp alleen met `?test` achter het adres (blijft aan in dat tabblad) of lokaal: knop "Test ⏭" bij opdrachten en finale, en "speld verplaatsen" op de kaart (lijst in het menu). `?live` zet hem weer uit. Spelers zien de testhulp dus niet.
-- Aankomst: binnen 40 m van de plek (gps-nauwkeurigheid onder 80 m) opent het verhaal vanzelf, met een trilling. Binnen 80 m verdwijnt de knop "Open in Maps". De knop "Ik ben er" blijft als reserve.
-- Voortgang in `localStorage` onder `gloeidraad.v1`, verplaatste spelden onder `gloeidraad.pins`.
-- Engels: na elke wijziging van `index.html` `python3 _tools/build_en.py` draaien. Het script stopt als een Nederlandse schermtekst is veranderd; pas dan de lijst `UI` in het script aan. Nieuwe of gewijzigde plekteksten ook in `_tools/en.js` zetten. In het Engels wijken drie opdrachten af: het geheimschrift geeft FREEDOM, de morse geeft LIGHT, DAF vraagt om 'trailer'; de proefronde eindigt op LIT. Eigen voortgang onder `gloeidraad.en.v1`.
-- Nog niet: toegangscode/ticket, koppeling met de catalogus van Enigma Mystery. De pagina staat op `noindex`.
+## Eindhoven Achterom
+- Gebied: standaard de binnenstad (zones `plein`, `markt`, `stratum`, `station`: 26 plekken, 11 weetjes). Onder Lijstjes "Ook daarbuiten" voor Strijp en verder (`strijp`, `buiten`: 8 plekken, 3 weetjes). Lijstjes met een plek daarbuiten zetten dat vanzelf aan.
+- Kaart rond 51.4410, 5.4790: binnenstad R 1400 m, met "Ook daarbuiten" R 3200 m, allebei vanaf hetzelfde middelpunt. Lukt laden niet, dan een getekende plattegrond.
+- Spelden en weetjes staan op geschatte coördinaten. Testhulp: vijf keer op de titel "Achterom" tikken, een plek openen, "Test: speld verplaatsen", de goede plek op de kaart aantikken. De lijst staat daarna onderaan Lijstjes; neem die over in `PLACES`.
+- Locatie: binnen 40 m van een plek die je nog niet zag (nauwkeurigheid onder 80 m) gaat het verhaal vanzelf open, met een trilling. Binnen 80 m verdwijnt "Open in Maps". Weetjes geven een melding binnen ~35 m.
+- Foto's: `img/<id>.webp`, aanzetten in `IMG`, bron in `CREDITS` (bovenaan het script in `_src/app.html`).
+- Handig onderweg (☕-knop): de knop verschijnt pas als `_src/handig.js` gevuld is. Open `_tools/handig-ophalen.html` in de browser (ook op de Pages-site), download `handig.js`, zet het in `_src/` en draai `build.py`.
+- Offline werkt alleen op de Pages-site. De service worker bewaart alleen de nieuwe wandeling, niet `/oud/`. Cachenamen beginnen met `ehv-`, zodat ze niet botsen met Amsterdam (zelfde domein).
+- Opslag in de browser: `achterom.ehv.v1` (taal, gezien, lijstje, spotlijst, gebied), `achterom.ehv.pins` (verplaatste spelden). Anders dan Amsterdam, want het domein is hetzelfde.
+- Nog niet: toegangscode/ticket, koppeling met enigmamystery.com. De pagina staat op `noindex`.
+
+## De Gloeidraad (oud)
+- Na een wijziging van `oud/index.html`: `python3 oud/_tools/build_en.py` maakt `oud/en/index.html`.
+- Voortgang onder `gloeidraad.v1` / `gloeidraad.en.v1`; dat is niet veranderd door de verhuizing.
+- Testhulp met `?test` achter het adres.

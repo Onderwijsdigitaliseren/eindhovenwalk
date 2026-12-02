@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Handig onderweg ophalen – Eindhoven Achterom</title>
+<style>
+body{font:16px/1.5 system-ui,sans-serif;max-width:640px;margin:24px auto;padding:0 16px;background:#f6f0e4;color:#2b2620}
+button{font:inherit;padding:10px 16px;border-radius:10px;border:0;background:#e8891c;color:#fff;font-weight:600;cursor:pointer}
+button:disabled{opacity:.5}
+pre{white-space:pre-wrap;background:#fff;border:1.5px solid #e4d9c5;border-radius:10px;padding:10px;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Handig onderweg ophalen</h1>
+<p>Deze pagina haalt openbare wc's, koffie, kroegen en bankjes in Eindhoven op uit OpenStreetMap, via een gratis Overpass-server. Geen sleutel, geen kosten. Het duurt ongeveer een halve minuut.</p>
+<p>Daarna download je <b>handig.js</b>. Zet dat bestand in de map <code>_src/</code> van de repo (het oude vervangen) en draai <code>python3 _tools/build.py</code>. Of geef het aan Claude.</p>
+<p><button id="go">Ophalen</button></p>
+<pre id="log">Nog niets gedaan.</pre>
+<script>
+const SERVERS=['https://overpass-api.de/api/interpreter','https://maps.mail.ru/osm/tools/overpass/api/interpreter','https://overpass.kumi.systems/api/interpreter'];
+const BB='51.405,5.425,51.468,5.525';
+const Q='[out:json][timeout:60];(nwr[amenity=toilets]('+BB+');nwr[amenity=cafe]('+BB+');nwr[amenity~"^(pub|bar|biergarten)$"]('+BB+');node[amenity=bench]('+BB+'););out center tags;';
+const log=t=>{ document.getElementById('log').textContent+='\n'+t; };
+const r5=x=>Math.round(x*1e5)/1e5;
+async function haal(){ for(const s of SERVERS){ try{ log('Probeer '+s+' …'); const res=await fetch(s,{method:'POST',body:'data='+encodeURIComponent(Q),headers:{'Content-Type':'application/x-www-form-urlencoded'}}); if(!res.ok){ log('  antwoord '+res.status); continue; } return await res.json(); }catch(e){ log('  mislukt: '+e.message); } } throw new Error('Geen server bereikbaar. Probeer het later nog eens.'); }
+document.getElementById('go').onclick=async e=>{ const b=e.target; b.disabled=true; document.getElementById('log').textContent='Bezig…';
+  try{ const j=await haal(), H={wc:[],koffie:[],kroeg:[],bank:[]};
+    for(const el of j.elements){ const t=el.tags||{}, lat=el.lat!=null?el.lat:el.center&&el.center.lat, lng=el.lon!=null?el.lon:el.center&&el.center.lon; if(lat==null) continue;
+      const nm=(t.name||'').slice(0,40);
+      if(t.amenity==='toilets'){ if(t.access==='private'||t.access==='customers') continue; let f=0; if(t.fee==='yes') f|=1; if(t.fee==='no') f|=2; if(t.wheelchair==='yes') f|=4; if(t['toilets:position']==='urinal') f|=8; H.wc.push([r5(lat),r5(lng),nm,f]); }
+      else if(t.amenity==='cafe'){ if(t.shop==='cannabis'||t.cannabis||/coffee ?shop/i.test(nm)) continue; H.koffie.push([r5(lat),r5(lng),nm]); }
+      else if(t.amenity==='bench'){ H.bank.push([r5(lat),r5(lng)]); }
+      else { H.kroeg.push([r5(lat),r5(lng),nm,t.outdoor_seating==='yes'?1:0]); } }
+    const KX=111320*Math.cos(51.44*Math.PI/180), KY=110540, kept=[];
+    H.bank.forEach(p=>{ if(!kept.some(q=>Math.hypot((p[0]-q[0])*KY,(p[1]-q[1])*KX)<25)) kept.push(p); }); H.bank=kept;
+    const d=new Date(), dt=d.getDate()+'-'+(d.getMonth()+1)+'-'+d.getFullYear();
+    const out='/* Uit OpenStreetMap (ODbL, © OpenStreetMap-bijdragers), opgehaald '+dt+' met _tools/handig-ophalen.html. wc: [lat,lng,naam,vlag 1=betaald 2=gratis 4=rolstoel 8=alleen urinoir]; koffie: [lat,lng,naam]; kroeg: [lat,lng,naam,1=met terras]; bank: [lat,lng] */\nconst HANDIG='+JSON.stringify(H)+';\n';
+    log('Klaar: '+H.wc.length+' wc, '+H.koffie.length+' koffie, '+H.kroeg.length+' kroeg en terras, '+H.bank.length+' bankjes.');
+    const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([out],{type:'text/javascript'})); a.download='handig.js'; document.body.appendChild(a); a.click(); log('handig.js staat in je Downloads.');
+  }catch(err){ log(err.message); } b.disabled=false; };
+</script>
+</body>
+</html>
