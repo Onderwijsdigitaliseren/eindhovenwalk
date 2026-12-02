@@ -18,3 +18,23 @@ Niet gevonden op Commons, dus zelf fotograferen: `silly` (Silly Walks-tunnel) en
 Maker en licentie van `lt`, `fab`, `kerk` en `strat` komen uit de zoekresultaten van Commons zelf. Bij `frits`, `ger`, `psv` en `monu` was dat niet te achterhalen: daar op de pagina kijken. Downloaden kan niet vanuit de bouwomgeving; dat moet Kellie doen.
 
 Bij CC BY en CC BY-SA hoort: naam van de maker, naam van de licentie, link naar de bron, en de melding dat de foto is bijgesneden. Dat regelt het scherm "Beeldverantwoording" in het menu (`CREDITS` in `index.html`; een regel verschijnt pas als `ok:true`).
+
+## Eindhoven Achterom: foto's rechtstreeks van Wikimedia Commons (2 december 2026)
+Deze staan niet in `img/`; de app haalt een 960 px-versie op bij upload.wikimedia.org (lijst `REMOTE` in `_src/app.html`). Licenties zijn gecontroleerd op de bestandspagina's.
+
+| Plek | Bestand | Maker | Licentie |
+|---|---|---|---|
+| Klokgebouw | File:Klokgebouw_Eindhoven.jpg | Choinowski | CC BY-SA 4.0 |
+| Evoluon | File:Eindhoven_Evoluon_04.jpg | Zairon | CC BY-SA 4.0 |
+| Verticale bos (Trudo Toren) | File:Trudo_Toren_Eindhoven.jpg | Choinowski | CC BY-SA 4.0 |
+| Genneper watermolen | File:Genneper_Watermolen.jpg | Lempkesfabriek | CC BY-SA 3.0 |
+| Berenkuil | File:Graffiti_at_Berenkuil_Eindhoven.jpg | Razimantv | CC BY-SA 4.0 |
+| Kleine Berg | File:Kleine_Berg_30-34_Eindhoven.JPG | Rosemoon | CC BY-SA 3.0 |
+| Philipsdorp | File:Gagelstraat_Eindhoven-_Philipsdorp_1509-29.jpg | Jan Geerling | CC BY-SA 4.0 |
+| Van Abbemuseum | File:507030_Van_Abbemuseum_Eindhoven.jpg | Johan Bakker | CC BY-SA 4.0 |
+| Parktheater | File:Parktheater.JPG | Pasleim | CC BY-SA 3.0 |
+| Wilhelminaplein | File:Wilhelminaplein_20_Eindhoven.JPG | Rosemoon | CC BY-SA 3.0 |
+| Stadswandelpark | File:Stadswandelpark_Eindhoven_02.jpg | Lempkesfabriek | publiek domein |
+| NatLab | File:NatLab_Strijp_S_Eindhoven_gevelplaquette.JPG | Rosemoon | CC BY-SA 3.0 |
+
+Bewust niet gebruikt: foto's van de Flying Pins (werk van Oldenburg en Van Bruggen; Commons heeft er al foto's van verwijderd om auteursrechtelijke redenen).

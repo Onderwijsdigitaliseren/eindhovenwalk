@@ -15,6 +15,9 @@ print('index.html',len(out),'tekens')
 import hashlib, json
 ver=hashlib.sha1(out.encode()).hexdigest()[:10]
 files=['./img/'+f for f in sorted(os.listdir(os.path.join(root,'img'))) if f.endswith(('.webp','.png','.jpg')) and f!='og.jpg' and not f.startswith(('kist','tonnie','cover','sta-2','icon-180','icon-512'))]
+import re
+m=re.search(r"const REMOTE=\{(.*?)\};",app)
+if m: files+=re.findall(r"'(https://upload\.wikimedia\.org/[^']+)'",m.group(1))
 sw=rd('sw.js').replace('/*VERSION*/',ver).replace('/*FILES*/',json.dumps(files))
 open(os.path.join(root,'sw.js'),'w',encoding='utf-8').write(sw)
 print('sw.js',ver,len(files),'bestanden')

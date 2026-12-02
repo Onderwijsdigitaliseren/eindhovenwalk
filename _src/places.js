@@ -165,6 +165,14 @@ const PLACES=[
   s:[`The Augustinian church, which everyone calls the Paterskerk, was built between 1895 and 1898. The monastery next door, Mariënhage, stands on the oldest spot in the city. Archaeologists think a castle mound may have stood here around 1100, before the town existed.`,`On top of the spire stands a five-metre statue of Christ. Locals call him Daredevil Jesus. When the friars moved somewhere smaller, insurer DELA bought the monastery and spent seven years restoring it. It is now called DomusDela.`],
   tip:`Look up from across the street. Close by, you cannot see him.`}},
 
+{id:'parktheater',lat:51.42881,lng:5.48472,c:'bouw',z:'stratum',a:`Elzentlaan 50`,
+ nl:{n:`Het Parktheater`,k:`De schouwburg van de stad, geopend door prinses Beatrix. Twee helften die niets op elkaar lijken.`,
+  s:[`Cees Geenen en Leo Oskam ontwierpen het gebouw vanaf 1956; tussen 1961 en 1964 werd het gebouwd als Stadsschouwburg Eindhoven. Op 2 oktober 1964 ging het open, in aanwezigheid van prinses Beatrix. Het is nu een gemeentelijk monument.`,`Kijk naar de twee delen: een gesloten toneeltoren aan de achterkant en een licht gebogen, open voorgevel aan de Elzentlaan, die zich naar de stad keert. Na een grote verbouwing ging het in 2007 verder als Parktheater, met drie zalen.`],
+  tip:`Het ligt aan de rand van het Stadswandelpark. Combineer het met een rondje door het park.`},
+ en:{n:`The Parktheater`,k:`The city's theatre, opened by Princess Beatrix. Two halves that look nothing alike.`,
+  s:[`Cees Geenen and Leo Oskam designed it from 1956; it was built between 1961 and 1964 as the Stadsschouwburg, the city theatre. It opened on 2 October 1964 with Princess Beatrix present. It is now a listed municipal monument.`,`Look at its two parts: a closed stage tower at the back and a gently curved, open front on Elzentlaan that faces the city. After a major rebuild it carried on in 2007 as the Parktheater, with three halls.`],
+  tip:`It sits on the edge of the Stadswandelpark. Combine it with a walk through the park.`}},
+
 /* ---------- station, Effenaar en de campus ---------- */
 {id:'sta',lat:51.44260,lng:5.47930,c:'grap',z:'station',a:`Stationsplein`,
  nl:{n:`Het station dat een radio is`,k:`De klok is de afstemschaal, de toren de luidspreker. Iedereen hier zweert het. Het klopt niet.`,
@@ -247,6 +255,22 @@ const PLACES=[
   s:[`The Trudo tower is by the Italian architect Stefano Boeri, known for the Bosco Verticale in Milan. Here he did it for the first time with social housing: 125 small flats, mainly for young people on modest incomes.`,`The façade carries 125 trees and around 5,200 plants and shrubs. At the opening, abseilers came down the front, which is also how the trees get pruned. The first bird's nest was spotted soon after.`],
   tip:`See it from a distance, across the railway or from the Klokgebouw.`}},
 
+{id:'hogerug',lat:51.44820,lng:5.45900,c:'bouw',z:'strijp',a:`Torenallee, Strijp-S`,
+ nl:{n:`Anton, Gerard en de Hoge Rug`,k:`Drie witte radiofabrieken op een rij. Twee ervan heten nu naar de broers.`,
+  s:[`De Hoge Rug is de ruggengraat van de oude radiofabriek: gebouw SK uit 1927, SAN uit 1929 en SBP uit 1930. In SK, de Apparatenfabriek, maakte Philips vanaf 1928 zijn eerste radio's. Later kwamen er televisies, en er zat een glasblazerij in.`,`Na Philips werden SAN en SBP lofts, winkels en werkplekken. Ze kregen de namen Anton en Gerard en gingen op 21 juni 2013 open. In Gerard zit MU, een kunstplek. De verbouwing won dat jaar de Gulden Feniks, een prijs voor de beste herbestemming.`],
+  tip:`Voor de gebouwen staan grote letters: A voor Anton, G voor Gerard en AF voor de Apparatenfabriek.`},
+ en:{n:`Anton, Gerard and the Hoge Rug`,k:`Three white radio factories in a row. Two of them are now named after the brothers.`,
+  s:[`The Hoge Rug, the 'high back', is the backbone of the old radio works: building SK from 1927, SAN from 1929 and SBP from 1930. In SK, the Apparatenfabriek, Philips made its first radios from 1928. Televisions came later, and there was a glass-blowing workshop.`,`After Philips, SAN and SBP became lofts, shops and workspaces. They were named Anton and Gerard and opened on 21 June 2013. Gerard houses MU, an art space. That year the conversion won the Gulden Feniks, a Dutch prize for reuse of buildings.`],
+  tip:`Big letters stand outside: A for Anton, G for Gerard and AF for the Apparatenfabriek.`}},
+
+{id:'area51',lat:51.44700,lng:5.45830,c:'grap',z:'strijp',a:`Ketelhuisplein 18`,
+ nl:{n:`Area51`,k:`In een oude fabriekshal van Philips vliegen skaters en BMX'ers door de lucht.`,
+  s:[`Area51 zit in een fabriekshal tussen gebouw Anton en het Klokgebouw. Sinds de fusie met 040 BMX Park in 2018 is het het grootste overdekte skatepark van de Benelux. Er komen skaters, BMX'ers, steppers en rolstoelskaters.`,`Het is meer dan een skatebaan: er zijn ook workshops hiphop, breakdance en spoken word. Elk jaar is hier Winterclash, een internationale wedstrijd agressief inline skaten. De woningcorporatie besloot de hal te laten staan: er was op Strijp-S al genoeg gesloopt.`],
+  tip:`Kijken mag gewoon. Er is ook een café, met bordspellen.`},
+ en:{n:`Area51`,k:`In an old Philips factory hall, skaters and BMX riders fly through the air.`,
+  s:[`Area51 is in a factory hall between the Anton building and the Klokgebouw. Since merging with 040 BMX Park in 2018 it has been the largest indoor skate park in the Benelux. Skaters, BMX riders, scooter riders and wheelchair skaters all come here.`,`It is more than a skate park: there are workshops in hip-hop, breakdance and spoken word. Every year it hosts Winterclash, an international aggressive inline skating contest. The housing corporation decided to keep the hall: enough had been demolished on Strijp-S already.`],
+  tip:`You are welcome to just watch. There is a café too, with board games.`}},
+
 /* ---------- verder weg: neem de fiets ---------- */
 {id:'evoluon',lat:51.44360,lng:5.44690,c:'bouw',z:'buiten',a:`Noord Brabantlaan 1a`,
  nl:{n:`Het Evoluon`,k:`In 1966 landde er een vliegende schotel in Eindhoven. Er is nog nooit iemand uitgestapt.`,
@@ -264,7 +288,7 @@ const PLACES=[
   s:[`Its official name is Insulindeplein: a roundabout for cyclists sunk in a pit beneath the roundabout for cars. Since 2004 the city has let graffiti artists paint there freely.`,`Every year it hosts the Step in the Arena festival, with artists from home and abroad. The walls are first painted black and everyone starts afresh. What you see will be gone next year.`],
   tip:`Go right down into the pit. From above you see almost nothing.`}},
 
-{id:'stadswandel',lat:51.42700,lng:5.48100,c:'rust',z:'buiten',a:`Stadswandelpark`,
+{id:'stadswandel',lat:51.42700,lng:5.48100,c:'rust',z:'stratum',a:`Stadswandelpark`,
  nl:{n:`Het Stadswandelpark`,k:`Groen, vijvers, beelden tussen de bomen en een muziekkiosk die naar een DAF-man heet.`,
   s:[`Het park bestaat sinds 1921 en is ontworpen door Leonard Springer en Dirk Tersteeg. Er staan beelden tussen de bomen en er zijn vijvers en verborgen paadjes.`,`De muziekkiosk heet naar Wim van Doorne, de broer van Hub van DAF. Op Koningsdag is het hier vrijmarkt en in de zomer zijn er concerten.`],
   tip:`Volg vanaf het Van Abbemuseum de Dommel naar het zuiden. Dan loop je bijna de hele weg door het groen.`},
@@ -292,7 +316,11 @@ const SETS=[
  {id:'borrel',nl:{n:`Hapje en borrel`,d:`Worstenbroodje, eigen bier en de langste kroegenstraat van het land.`},en:{n:`A bite and a drink`,d:`A sausage roll, local beer and the country's longest bar street.`},
   ids:['houben','kleineberg','wilhelmina','brouw','strat','eff']},
  {id:'bouw',nl:{n:`Mooi gebouwd`,d:`Groene tegels, glazen driehoeken, gestapelde dozen en een bos op een flat.`},en:{n:`Well built`,d:`Green tiles, glass triangles, stacked boxes and a forest on a tower block.`},
-  ids:['bk','blob','lt','wd','kerk','eff','kazerne']},
+  ids:['bk','blob','lt','wd','kerk','eff','kazerne','parktheater']},
+ {id:'bergen',nl:{n:`De Bergen en het Wilhelminaplein`,d:`De oudste wegen van de stad, eigenwijze winkels, een worstenbroodje en een plein vol kroegen.`},en:{n:`De Bergen and Wilhelminaplein`,d:`The city's oldest roads, independent shops, a sausage roll and a square full of bars.`},
+  ids:['kleineberg','houben','wilhelmina','kazerne','frits']},
+ {id:'strijps',nl:{n:`Strijp-S, de verboden stad`,d:`Klok, radiofabrieken, een lab vol uitvindingen, een skatehal en een bos op een flat.`},en:{n:`Strijp-S, the forbidden city`,d:`A clock, radio factories, a lab full of inventions, a skate hall and a forest on a tower.`},
+  ids:['klok','hogerug','area51','natlab','trudo']},
  {id:'oorlog',nl:{n:`Oorlog en bevrijding`,d:`Een bombardement met Sinterklaas, een directeur die mensen redde en een plein vol licht.`},en:{n:`War and liberation`,d:`A raid on St Nicholas Day, a director who saved lives and a square full of light.`},
   ids:['bk','wd','frits','monu']},
  {id:'tech',nl:{n:`Uitvinders en techniek`,d:`Lampen, een kernreactor, vrachtwagens en een straat die meet hoe je je voelt.`},en:{n:`Inventors and engineering`,d:`Bulbs, a nuclear reactor, lorries and a street that measures your mood.`},
@@ -300,9 +328,9 @@ const SETS=[
  {id:'stil',nl:{n:`Even stil`,d:`Plekken waar de stad haar mond houdt.`},en:{n:`A quiet moment`,d:`Places where the city holds its tongue.`},
   ids:['pater','ger','vanabbe','philipsdorp','stadswandel','gennep']},
  {id:'strijploop',nl:{n:`Westwaarts naar Strijp`,d:`Langs het stadion en het Philipsdorp naar de verboden stad, en eventueel door naar de schotel.`},en:{n:`West to Strijp`,d:`Past the stadium and Philipsdorp to the forbidden city, and on to the saucer if you like.`},
-  ids:['psv','philipsdorp','natlab','klok','trudo','evoluon']},
+  ids:['psv','philipsdorp','natlab','hogerug','klok','area51','trudo','evoluon']},
  {id:'dommelloop',nl:{n:`Zuidwaarts langs de Dommel`,d:`Van het museum langs de rivier naar het park en de molen van Van Gogh.`},en:{n:`South along the Dommel`,d:`From the museum along the river to the park and Van Gogh's mill.`},
-  ids:['vanabbe','brouw','stadswandel','gennep']}
+  ids:['vanabbe','brouw','parktheater','stadswandel','gennep']}
 ];
 
 /* Onderweg spotten: geen vaste plek */

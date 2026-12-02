@@ -2,7 +2,7 @@
 
 Twee stadswandelingen door Eindhoven, van Enigma Mystery. Statische site voor GitHub Pages.
 
-- **Eindhoven Achterom** (nieuw, op `/`): vrije wandeling zonder vaste route, net als Amsterdam Achterom. 34 plekken en 14 losse weetjes op de kaart, elk met een kort verhaal. Nederlands en Engels in één bestand (knop rechtsboven).
+- **Eindhoven Achterom** (nieuw, op `/`): vrije wandeling zonder vaste route, net als Amsterdam Achterom. 37 plekken en 24 losse weetjes op de kaart, elk met een kort verhaal. Nederlands en Engels in één bestand (knop rechtsboven).
 - **De Gloeidraad / The Filament** (oud, op `/oud/` en `/oud/en/`): de puzzelwandeling met Tonnie, vaste routes van 1, 1,5 en 2 uur en de lampenkist. Blijft werken; link onderaan Lijstjes in de nieuwe wandeling.
 
 ```
@@ -23,11 +23,11 @@ Twee stadswandelingen door Eindhoven, van Enigma Mystery. Statische site voor Gi
 ```
 
 ## Eindhoven Achterom
-- Gebied: standaard de binnenstad (zones `plein`, `markt`, `stratum`, `station`: 26 plekken, 11 weetjes). Onder Lijstjes "Ook daarbuiten" voor Strijp en verder (`strijp`, `buiten`: 8 plekken, 3 weetjes). Lijstjes met een plek daarbuiten zetten dat vanzelf aan.
-- Kaart rond 51.4410, 5.4790: binnenstad R 1400 m, met "Ook daarbuiten" R 3200 m, allebei vanaf hetzelfde middelpunt. Lukt laden niet, dan een getekende plattegrond.
+- Gebied: standaard de binnenstad (zones `plein`, `markt`, `stratum`, `station`: 28 plekken, 18 weetjes). Onder Lijstjes "Ook daarbuiten" voor Strijp en verder (`strijp`, `buiten`: 9 plekken, 6 weetjes). Lijstjes met een plek daarbuiten zetten dat vanzelf aan.
+- Kaart rond 51.4410, 5.4790: binnenstad R 1750 m, met "Ook daarbuiten" R 3200 m, allebei vanaf hetzelfde middelpunt. Lukt laden niet, dan een getekende plattegrond.
 - Spelden en weetjes staan op geschatte coördinaten. Testhulp: vijf keer op de titel "Achterom" tikken, een plek openen, "Test: speld verplaatsen", de goede plek op de kaart aantikken. De lijst staat daarna onderaan Lijstjes; neem die over in `PLACES`.
 - Locatie: binnen 40 m van een plek die je nog niet zag (nauwkeurigheid onder 80 m) gaat het verhaal vanzelf open, met een trilling. Binnen 80 m verdwijnt "Open in Maps". Weetjes geven een melding binnen ~35 m.
-- Foto's: `img/<id>.webp`, aanzetten in `IMG`, bron in `CREDITS` (bovenaan het script in `_src/app.html`).
+- Foto's: `img/<id>.webp`, aanzetten in `IMG`, bron in `CREDITS` (bovenaan het script in `_src/app.html`). Foto's van Wikimedia Commons die niet in `img/` staan: adres in `REMOTE`; de service worker bewaart ze voor offline.
 - Handig onderweg (☕-knop): de knop verschijnt pas als `_src/handig.js` gevuld is. Open `_tools/handig-ophalen.html` in de browser (ook op de Pages-site), download `handig.js`, zet het in `_src/` en draai `build.py`.
 - Offline werkt alleen op de Pages-site. De service worker bewaart alleen de nieuwe wandeling, niet `/oud/`. Cachenamen beginnen met `ehv-`, zodat ze niet botsen met Amsterdam (zelfde domein).
 - Opslag in de browser: `achterom.ehv.v1` (taal, gezien, lijstje, spotlijst, gebied), `achterom.ehv.pins` (verplaatste spelden). Anders dan Amsterdam, want het domein is hetzelfde.
