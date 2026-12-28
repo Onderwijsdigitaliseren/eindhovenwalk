@@ -140,5 +140,8 @@ const WEETJES=[
  en:{n:`Television for almost no one`,t:`In 1948 Philips made the first live television broadcast in the Netherlands, in Eindhoven. Hardly anyone could watch. The few sets stood mostly in the living rooms of Philips executives.`}},
 {id:'heksen',lat:51.42545,lng:5.46410,out:1,
  nl:{n:`Drieduizend heksen`,t:`In het Prehistorisch Dorp was in september 2022 het heksenfestival Heksia, met zo'n drieduizend bezoekers. Het was helemaal uitverkocht.`},
- en:{n:`Three thousand witches`,t:`In September 2022 the Prehistoric Village hosted Heksia, a witches' festival with around three thousand visitors. It was completely sold out.`}}
+ en:{n:`Three thousand witches`,t:`In September 2022 the Prehistoric Village hosted Heksia, a witches' festival with around three thousand visitors. It was completely sold out.`}},
+{id:'kapel',lat:51.45290,lng:5.47230,out:1,
+ nl:{n:`Kapelletjes voor op de fiets`,t:`Aan de Loostraat in Tongelre staat een kapelletje uit 1954. Pastoor Rovers had het Maria beloofd als hij van een zware ziekte zou genezen. Zelfs als het hek dicht is, kun je er een kaarsje aansteken. Op Riel, richting Geldrop, stond al in 1487 een kapel. De huidige is uit 2008.`},
+ en:{n:`Little chapels by bike`,t:`On Loostraat in Tongelre stands a small chapel from 1954. Father Rovers had promised it to Mary if he recovered from a serious illness. You can light a candle there even when the gate is shut. At Riel, towards Geldrop, there was a chapel as early as 1487. The present one dates from 2008.`}}
 ];

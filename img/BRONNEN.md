@@ -24,6 +24,7 @@ Deze staan niet in `img/`; de app haalt een 960 px-versie op bij upload.wikimedi
 
 | Plek | Bestand | Maker | Licentie |
 |---|---|---|---|
+| Sint-Petruskerk (28 dec) | File:SintPetruskerk01.jpg (origineel, geen thumbnail) | Robert de Greef | CC BY-SA 3.0 NL |
 | Klokgebouw | File:Klokgebouw_Eindhoven.jpg | Choinowski | CC BY-SA 4.0 |
 | Evoluon | File:Eindhoven_Evoluon_04.jpg | Zairon | CC BY-SA 4.0 |
 | Verticale bos (Trudo Toren) | File:Trudo_Toren_Eindhoven.jpg | Choinowski | CC BY-SA 4.0 |

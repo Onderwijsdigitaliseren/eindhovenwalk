@@ -2,7 +2,7 @@
 
 Twee stadswandelingen door Eindhoven, van Enigma Mystery. Statische site voor GitHub Pages.
 
-- **Eindhoven Achterom** (nieuw, op `/`): vrije wandeling zonder vaste route, net als Amsterdam Achterom. 37 plekken en 47 losse weetjes (waarvan 7 mythes en legendes) op de kaart, elk met een kort verhaal. Nederlands en Engels in één bestand (knop rechtsboven).
+- **Eindhoven Achterom** (nieuw, op `/`): vrije wandeling zonder vaste route, net als Amsterdam Achterom. 38 plekken en 48 losse weetjes (waarvan 7 mythes en legendes) op de kaart, elk met een kort verhaal. Nederlands en Engels in één bestand (knop rechtsboven).
 - **De Gloeidraad / The Filament** (oud, op `/oud/` en `/oud/en/`): de puzzelwandeling met Tonnie, vaste routes van 1, 1,5 en 2 uur en de lampenkist. Blijft werken; link onderaan Lijstjes in de nieuwe wandeling.
 
 ```
@@ -23,7 +23,7 @@ Twee stadswandelingen door Eindhoven, van Enigma Mystery. Statische site voor Gi
 ```
 
 ## Eindhoven Achterom
-- Gebied: standaard de binnenstad (zones `plein`, `markt`, `stratum`, `station`: 28 plekken, 36 weetjes). Onder Lijstjes "Ook daarbuiten" voor Strijp en verder (`strijp`, `buiten`: 9 plekken, 11 weetjes). Lijstjes met een plek daarbuiten zetten dat vanzelf aan.
+- Gebied: standaard de binnenstad (zones `plein`, `markt`, `stratum`, `station`: 28 plekken, 36 weetjes). Onder Lijstjes "Ook daarbuiten" voor Strijp en verder (`strijp`, `buiten`: 10 plekken, 12 weetjes). Lijstjes met een plek daarbuiten zetten dat vanzelf aan.
 - Kaart rond 51.4410, 5.4790: binnenstad R 1750 m, met "Ook daarbuiten" R 3200 m, allebei vanaf hetzelfde middelpunt. Lukt laden niet, dan een getekende plattegrond.
 - Spelden en weetjes staan op geschatte coördinaten. Testhulp: vijf keer op de titel "Achterom" tikken, een plek openen, "Test: speld verplaatsen", de goede plek op de kaart aantikken. De lijst staat daarna onderaan Lijstjes; neem die over in `PLACES`.
 - Locatie: binnen 40 m van een plek die je nog niet zag (nauwkeurigheid onder 80 m) gaat het verhaal vanzelf open, met een trilling. Binnen 80 m verdwijnt "Open in Maps". Weetjes geven een melding binnen ~35 m.
